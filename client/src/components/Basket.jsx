@@ -20,7 +20,6 @@ export function Totals({ withTip = false }) {
         : <li><span>Delivery fee<span className="muted">Charged by each place</span></span><span>{t.deliveryFee === 0 ? 'Free' : rs(t.deliveryFee)}</span></li>}
       {t.discount > 0 && <li className="discount"><span>Discount ({cart.promo.code})</span><span>− {rs(t.discount)}</span></li>}
       {withTip && cart.mode === 'delivery' && <li><span>Rider tip</span><span>{rs(t.tip)}</span></li>}
-      <li><span>Service fee</span><span>{rs(0)}</span></li>
       <li className="grand"><span>Total</span><span>{rs(t.total)}</span></li>
     </ul>
   );

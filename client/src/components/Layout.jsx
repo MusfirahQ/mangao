@@ -211,8 +211,10 @@ export default function Layout() {
   const { user, clearLocal } = useAuth();
   const adminPage = useMatch('/admin');
   const partnerPage = useMatch('/partner');
+  const riderPage = useMatch('/rider');
   const workspace = adminPage && user?.role === 'admin' ? 'Admin panel'
-    : partnerPage && user?.role === 'partner' ? 'Shop portal' : null;
+    : partnerPage && user?.role === 'partner' ? 'Shop portal'
+      : riderPage && user?.role === 'rider' ? 'Rider' : null;
   // the server said the session ended (logged out elsewhere, account disabled): show the app as logged out
   useEffect(() => {
     if (!user) return undefined;

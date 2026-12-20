@@ -1,0 +1,121 @@
+/* ==========================================================================
+   Phone layout polish (loaded last). Desktop and tablet layouts are unchanged:
+   everything here sits inside a max-width media query.
+   Goals: see food sooner, less scrolling, nothing covering the screen, and
+   thumb-sized tap targets.
+   ========================================================================== */
+
+/* Checkout step titles sat on the card border on every screen size: keep them inside the card. */
+fieldset.panel > legend.panel-title { float: left; }
+fieldset.panel > legend.panel-title + * { clear: both; }
+
+@media (max-width: 991.98px) {
+  /* Messages like "added to basket" drop in under the header instead of piling up
+     on top of the basket bar and bottom menu. */
+  .toast-container { top: calc(var(--header-h, 64px) + 8px); bottom: auto !important; }
+}
+
+@media (max-width: 575.98px) {
+  /* ---------- header ---------- */
+  .cart-btn { padding: 6px 6px 6px 12px; gap: 8px; }
+  .cart-btn .cart-count { min-width: 30px; height: 30px; }
+
+  /* ---------- home ---------- */
+  .hero { padding: 16px 16px 14px; }
+  .hero-title { margin: 14px 0 8px; font-size: clamp(2rem, 9vw, 2.5rem); }
+  .hero-sub { max-width: 58%; font-size: .9rem; margin-bottom: 14px; }
+  .delivery-art { width: 46%; height: 112px; top: 64px; }
+  .home-block, .promo-banner { margin-top: 22px; }
+
+  /* store cards in the side-scrolling rows: smaller, so a whole card fits on screen */
+  .h-scroll { grid-auto-columns: 74%; gap: 12px; }
+  .vendor-card .img-tile { aspect-ratio: 2 / 1; }
+  .vendor-body { padding: 10px 12px 12px; }
+  .vendor-logo { width: 42px; height: 42px; top: -22px; left: 10px; border-radius: 12px; }
+  .vendor-name { font-size: 1rem; margin-top: 14px; gap: 6px; }
+  .vendor-rating { font-size: .82rem; }
+  .vendor-tags { font-size: .8rem; margin-bottom: 6px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vendor-meta { font-size: .8rem; gap: 4px 10px; flex-wrap: wrap; }
+  .demo-tag { font-size: .7rem; margin-top: 6px; }
+  .deal-badge { font-size: .72rem; padding: 4px 10px; }
+  .vendor-card .fav-btn { width: 36px; height: 36px; }
+
+  /* product cards: one tidy line for the store, price and "options" together */
+  .p-vendor { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .p-vendor .p-cat { display: none; }
+  .p-name { margin: 2px 0 4px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .p-price { font-size: 1rem; }
+  .p-price .p-opts { display: block; font-size: .72rem; font-weight: 500; line-height: 1.1; }
+  .product-card .fav-btn { width: 34px; height: 34px; }
+  .badge-row .p-badge { font-size: .7rem; padding: 3px 9px; }
+
+  /* ---------- store page: the menu starts on the first screen ---------- */
+  .vendor-cover { height: 120px; }
+  .vendor-head { margin-top: -36px; }
+  .vendor-head-card { padding: 14px; gap: 10px 12px; }
+  /* logo and heart sit up on the cover photo so they don't take a row of their own */
+  .vendor-head-card { grid-template-rows: 18px auto; }
+  .vendor-head-card .vendor-logo { width: 56px; height: 56px; border-radius: 14px; margin-top: -38px; }
+  .vendor-head-card .fav-btn { width: 40px; height: 40px; margin-top: -32px; }
+  .vendor-layout { padding-top: 0; }
+  .vendor-head-card h1 { font-size: 1.55rem; }
+  .vendor-head-card .page-sub { font-size: .88rem; margin-bottom: 2px; }
+  .vendor-head-card .back-link { font-size: .82rem; }
+  .store-address { font-size: .8rem; margin-bottom: 0; }
+  /* info pills in one swipeable row instead of four rows */
+  .vendor-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 10px -14px 0; padding: 0 14px 2px; gap: 6px; }
+  .vendor-pills::-webkit-scrollbar { display: none; }
+  .v-pill { flex-shrink: 0; font-size: .78rem; padding: 4px 10px; white-space: nowrap; }
+  .vendor-head-card .store-hours { margin-top: 8px; font-size: .85rem; }
+  .vendor-head-card .demo-tag { margin-top: 8px !important; }
+
+  /* menu sections bar: swipeable */
+  .vendor-tools { margin-top: 10px; padding-top: 6px; }
+  .vendor-tools .chip-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; padding: 8px 0; }
+  .vendor-tools .chip-row::-webkit-scrollbar { display: none; }
+  .vendor-tools .chip-row .chip { flex-shrink: 0; padding: 6px 14px; font-size: .86rem; }
+
+  /* menu rows: show the description, smaller photo, add button tucked on the photo */
+  .menu-item { grid-template-columns: 1fr 92px; min-height: 0; padding: 12px; gap: 10px; }
+  .menu-item .img-tile { width: 92px; }
+  .menu-item .p-name { font-size: .95rem; }
+  .menu-item .p-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .8rem; color: var(--text-2); margin: 0 0 6px; }
+  .menu-item .menu-actions { top: 76px; right: 14px; }
+  .menu-item .menu-actions .add-btn { width: 36px; height: 36px; }
+  .menu-item .menu-actions .stepper { height: 36px; }
+  .menu-item .menu-actions .stepper button { width: 30px; }
+  .menu-item .menu-actions .stepper .qty { min-width: 16px; }
+
+  /* ---------- checkout ---------- */
+  .mode-cards { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mode-card > span { grid-template-columns: 1fr; padding: 12px; row-gap: 2px; }
+  .mode-card > span .bi { grid-row: auto; font-size: 1.3rem; }
+  .mode-card small { font-size: .75rem; line-height: 1.25; }
+  fieldset.panel > legend.panel-title { font-size: 1.05rem; }
+
+  /* ---------- footer: two short columns instead of one long list ---------- */
+  .app-footer { padding-top: 28px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 20px 16px; }
+  .footer-grid > div:first-child, .footer-grid > .footer-disclaimer { grid-column: 1 / -1; }
+  .footer-grid ul li { margin-bottom: 2px; }
+  .footer-grid ul a { display: inline-block; padding: 5px 0; font-size: .9rem; }
+  .footer-disclaimer p { font-size: .78rem; }
+  .footer-h { font-size: .95rem; margin-bottom: 6px; }
+
+  /* ---------- rider ---------- */
+  .online-card { grid-template-columns: auto minmax(0, 1fr); padding: 14px; }
+  .online-card #onlineText { grid-column: 1 / -1; font-size: .88rem; }
+  .online-card .vehicle-field { grid-column: 1 / -1; }
+  .rider-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .rider-stats .stat:last-child { grid-column: auto; }
+  .rider-stats .stat { padding: 10px; }
+  .rider-stats .stat strong { font-size: 1.05rem; }
+  .rider-stats .stat span { font-size: .72rem; line-height: 1.2; display: block; }
+}
+
+/* very narrow phones */
+@media (max-width: 359.98px) {
+  .h-scroll { grid-auto-columns: 82%; }
+  .mode-cards { grid-template-columns: 1fr; }
+  .rider-stats { grid-template-columns: 1fr 1fr; }
+}
