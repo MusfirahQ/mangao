@@ -10,6 +10,7 @@ import { useUI } from '../context/UIContext.jsx';
 import { EmptyState, Loading } from '../components/Common.jsx';
 import { SoundToggle } from '../components/NotificationHost.jsx';
 import useTitle from '../lib/useTitle.js';
+import Mangi from '../components/Mangi.jsx';
 
 const MapView = lazy(() => import('../components/MapView.jsx'));
 
@@ -83,7 +84,7 @@ function JobCard({ order: o, onStep }) {
       )}
       {!cash && <p className="job-cash paid"><i className="bi bi-check2-circle" aria-hidden="true" /> Already paid — collect nothing</p>}
 
-      <div className={`job-leg ${picked ? 'done' : ''}`}>
+      <div className={`job-leg leg-store ${picked ? 'done' : ''}`}>
         <span className="leg-dot" aria-hidden="true">1</span>
         <div>
           <p className="leg-title">Pick up from <strong>{o.storeName}</strong></p>
@@ -94,7 +95,7 @@ function JobCard({ order: o, onStep }) {
           </div>
         </div>
       </div>
-      <div className="job-leg">
+      <div className="job-leg leg-home">
         <span className="leg-dot" aria-hidden="true">2</span>
         <div>
           <p className="leg-title">Deliver to <strong>{o.contact?.name}</strong></p>
@@ -250,13 +251,18 @@ export default function RiderHome() {
 
   return (
     <section className="container-xl page-pad narrow rider-home" aria-labelledby="riderHomeTitle">
-      <div className="rider-top">
-        <div>
-          <p className="mb-1 text-body-secondary">Mangao rider</p>
-          <h1 id="riderHomeTitle" className="h3 mb-0">Hi, {data.rider.name?.split(' ')[0] || 'rider'}</h1>
+      <div className={`rider-hero ${online ? 'on' : ''}`}>
+        <div className="rider-hero-text">
+          <p className="rider-kicker">Mangao rider · {new Date().toLocaleDateString('en-PK', { weekday: 'long', day: 'numeric', month: 'short' })}</p>
+          <h1 id="riderHomeTitle" className="rider-hello">Hi, {data.rider.name?.split(' ')[0] || 'rider'}</h1>
+          <p className="rider-pill" role="status">
+            <span className="rider-pill-dot" aria-hidden="true" />
+            {!online ? 'Offline' : carrying ? 'On a delivery' : data.active.length ? 'Job waiting' : 'Waiting for jobs'}
+          </p>
         </div>
-        <SoundToggle testKind="assign" />
+        <div className="rider-hero-art" aria-hidden="true"><Mangi mood={online ? 'ride' : 'happy'} /></div>
       </div>
+      <div className="rider-sound"><SoundToggle testKind="assign" /></div>
 
       <div className={`online-card ${online ? 'on' : ''}`}>
         <button type="button" role="switch" aria-checked={online} className="big-switch" disabled={savingOnline} onClick={() => setOnline(!online)} aria-describedby="onlineText">
@@ -278,22 +284,23 @@ export default function RiderHome() {
       ) : null}
 
       <div className="rider-stats">
-        <div className="stat"><strong>{sm.deliveredToday}</strong><span>Deliveries today</span></div>
-        <div className="stat"><strong>{rs(sm.tips)}</strong><span>Tips earned</span></div>
-        <div className={`stat ${sm.cashToHandIn ? 'highlight' : ''}`}><strong>{rs(sm.cashToHandIn)}</strong><span>Cash to hand in to Mangao</span></div>
+        <div className="stat st-done"><i className="bi bi-bag-check-fill" aria-hidden="true" /><strong>{sm.deliveredToday}</strong><span>Deliveries today</span></div>
+        <div className="stat st-tips"><i className="bi bi-gift-fill" aria-hidden="true" /><strong>{rs(sm.tips)}</strong><span>Tips earned</span></div>
+        <div className={`stat st-cash ${sm.cashToHandIn ? 'highlight' : ''}`}><i className="bi bi-wallet2" aria-hidden="true" /><strong>{rs(sm.cashToHandIn)}</strong><span>Cash to hand in to Mangao</span></div>
       </div>
 
-      <h2 className="h5 mt-4 mb-3">Your jobs {data.active.length > 0 && <span className="seg-count">{data.active.length}</span>}</h2>
+      <h2 className="rider-section h5 mt-4 mb-3"><i className="bi bi-lightning-charge-fill" aria-hidden="true" /> Your jobs {data.active.length > 0 && <span className="seg-count">{data.active.length}</span>}</h2>
       {data.active.length ? data.active.map((o) => <JobCard key={o.id} order={o} onStep={onStep} />)
         : <EmptyState title={online ? 'No jobs right now' : 'You are offline'} text={online ? 'New jobs will ring and appear here. Keep this page open.' : 'Go online to get delivery jobs.'} />}
 
       {data.recent.length > 0 && (
         <section className="mt-4" aria-labelledby="recentTitle">
-          <h2 id="recentTitle" className="h5 mb-3">Recent deliveries</h2>
+          <h2 id="recentTitle" className="rider-section h5 mb-3"><i className="bi bi-clock-history" aria-hidden="true" /> Recent deliveries</h2>
           <ul className="recent-list">
             {data.recent.map((o) => (
               <li key={o.id}>
-                <div><strong>{o.id}</strong> · {o.storeName} → {o.contact?.name}<br /><span className="small text-body-secondary">{fmtDate(o.createdAt)}</span></div>
+                <span className={`recent-ic ${o.status}`} aria-hidden="true"><i className={`bi ${o.status === 'delivered' ? 'bi-check-lg' : 'bi-x-lg'}`} /></span>
+                <div className="recent-main"><strong>{o.id}</strong> · {o.storeName} → {o.contact?.name}<br /><span className="small text-body-secondary">{fmtDate(o.createdAt)}</span></div>
                 <div className="text-end">
                   <span className={`status-tag ${statusClass(o.status)}`}>{STATUS_LABEL[o.status]}</span>
                   <div className="small mt-1">
