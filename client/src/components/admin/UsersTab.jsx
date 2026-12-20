@@ -68,11 +68,11 @@ export default function UsersTab({ users, refresh }) {
               const busy = busyId === u.id;
               return (
                 <tr key={u.id} className={u.disabled ? 'adm-row-off' : ''}>
-                  <td><strong>{u.name}</strong>{u.disabled && <span className="badge text-bg-danger ms-1">Disabled</span>}{self && <span className="badge text-bg-light ms-1">You</span>}</td>
-                  <td className="small">{u.email}<br />{u.phone || <span className="text-body-secondary">No phone</span>}</td>
-                  <td><RoleBadge role={u.role} />{u.storeId && <><br /><small className="text-body-secondary">{u.storeId}</small></>}</td>
-                  <td className="small text-nowrap">{fmtDate(u.createdAt)}</td>
-                  <td className="text-end">
+                  <td data-label="Name"><strong>{u.name}</strong>{u.disabled && <span className="badge text-bg-danger ms-1">Disabled</span>}{self && <span className="badge text-bg-light ms-1">You</span>}</td>
+                  <td data-label="Contact" className="small">{u.email}<br />{u.phone || <span className="text-body-secondary">No phone</span>}</td>
+                  <td data-label="Role"><RoleBadge role={u.role} />{u.storeId && <><br /><small className="text-body-secondary">{u.storeId}</small></>}</td>
+                  <td data-label="Joined" className="small text-nowrap">{fmtDate(u.createdAt)}</td>
+                  <td data-label="Actions" className="text-end">
                     <div className="d-inline-flex gap-1 flex-wrap justify-content-end">
                       <button type="button" className="btn btn-sm btn-outline-dark" disabled={busy} onClick={() => resetLink(u)}><i className="bi bi-key" aria-hidden="true" />Reset link<span className="visually-hidden"> for {u.name}</span></button>
                       {['partner', 'rider'].includes(u.role) && <button type="button" className="btn btn-sm btn-outline-dark" disabled={busy} onClick={() => demote(u)}>Make customer<span className="visually-hidden"> ({u.name})</span></button>}

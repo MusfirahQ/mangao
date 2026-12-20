@@ -8,6 +8,7 @@ import './styles.css';
 import './styles/customer.css';
 import './styles/portal.css';
 import './styles/admin.css';
+import './styles/workspace.css';
 import { SettingsProvider } from './context/SettingsContext.jsx';
 import { UIProvider } from './context/UIContext.jsx';
 import { CatalogProvider } from './context/CatalogContext.jsx';

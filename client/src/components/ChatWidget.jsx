@@ -167,7 +167,7 @@ export function ChatPanel({ onClose, titleId, inputRef: outerInputRef, className
 
 const HIDE_ON = ['/admin', '/partner', '/rider', '/help'];
 
-/** Floating "Help" bubble (bottom-left) that opens the assistant. */
+/** Assistant launcher in the mobile navigation or floating on desktop. */
 export default function ChatWidget() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
@@ -204,7 +204,7 @@ export default function ChatWidget() {
       )}
       <button type="button" ref={fabRef} className={`chat-fab ${open ? 'open' : ''}`} aria-expanded={open} aria-controls="assistantPanel"
         aria-label={open ? 'Close the Mangao Assistant' : 'Help: ask the Mangao Assistant'} onClick={() => (open ? close() : setOpen(true))}>
-        <i className={`bi ${open ? 'bi-x-lg' : 'bi-chat-dots-fill'}`} aria-hidden="true" />
+        {open ? <i className="bi bi-x-lg" aria-hidden="true" /> : <Mangi mood="help" className="help-icon" />}
         {!open && <span className="chat-fab-label">Help</span>}
       </button>
     </div>

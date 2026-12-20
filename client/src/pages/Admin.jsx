@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import WorkspaceNav from '../components/WorkspaceNav.jsx';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import usePolling from '../lib/usePolling.js';
@@ -41,7 +42,6 @@ export default function Admin() {
   const [riders, setRiders] = useState([]);
   const [error, setError] = useState('');
   const [updatedAt, setUpdatedAt] = useState(null);
-  const tabRefs = useRef({});
 
   const load = useCallback(async () => {
     const [ov, rd] = await Promise.allSettled([api('/admin/overview'), api('/orders/riders/available')]);
@@ -56,7 +56,6 @@ export default function Admin() {
     setParams(k === 'overview' ? {} : { tab: k }, { replace: false });
     window.scrollTo({ top: 0 });
   }, [setParams]);
-  useEffect(() => { tabRefs.current[tab]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }, [tab]);
 
   const storeStatus = async (s, status) => {
     if (status === 'suspended' && !(await confirm({ title: `Suspend ${s.name}?`, text: 'Customers will not see it or be able to order from it until you reactivate it.', confirmLabel: 'Suspend store' }))) return;
@@ -67,18 +66,6 @@ export default function Admin() {
     } catch (err) { toastError(err); }
   };
 
-  const onTabKey = (e) => {
-    const i = TABS.findIndex(([k]) => k === tab);
-    let next = null;
-    if (e.key === 'ArrowRight') next = (i + 1) % TABS.length;
-    else if (e.key === 'ArrowLeft') next = (i - 1 + TABS.length) % TABS.length;
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = TABS.length - 1;
-    if (next === null) return;
-    e.preventDefault();
-    goTo(TABS[next][0]);
-    tabRefs.current[TABS[next][0]]?.focus();
-  };
 
   if (!d) {
     return (
@@ -92,38 +79,29 @@ export default function Admin() {
   const refresh = async () => { await load(); };
 
   return (
-    <section className="container-xl page-pad adm" aria-labelledby="adminTitle">
-      <div className="page-head">
-        <div>
-          <h1 id="adminTitle">Admin panel</h1>
-          <p className="page-sub">Updates every 20 seconds{updatedAt && <> · last update {updatedAt.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' })}</>}{error && <span className="text-danger"> · could not refresh: {error}</span>}</p>
+    <section className="container-xl page-pad adm work-grid" aria-labelledby="adminTitle">
+      <WorkspaceNav tabs={TABS} active={tab} counts={counts} onChange={goTo} label="Admin sections" panel="admPanel" />
+      <div className="work-content">
+        <div className="page-head">
+          <div>
+            <h1 id="adminTitle">{TABS.find(([key]) => key === tab)[1]}</h1>
+            <p className="page-sub">Updates every 20 seconds{updatedAt && <> · last update {updatedAt.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' })}</>}{error && <span className="text-danger"> · could not refresh: {error}</span>}</p>
+          </div>
+          <button type="button" className="btn btn-outline-dark work-refresh" aria-label="Refresh" onClick={load}><i className="bi bi-arrow-clockwise" aria-hidden="true" /><span>Refresh</span></button>
         </div>
-        <button type="button" className="btn btn-outline-dark" onClick={load}><i className="bi bi-arrow-clockwise" aria-hidden="true" />Refresh</button>
-      </div>
 
-      <div className="adm-tabs-wrap">
-        <div className="adm-tabs" role="tablist" aria-label="Admin sections" onKeyDown={onTabKey}>
-          {TABS.map(([k, label, icon]) => (
-            <button key={k} ref={(el) => { tabRefs.current[k] = el; }} type="button" role="tab" id={`atab-${k}`} aria-controls="admPanel"
-              aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} className="adm-tab" onClick={() => goTo(k)}>
-              <i className={`bi ${icon}`} aria-hidden="true" />{label}
-              {counts[k] > 0 && <span className="seg-count">{counts[k]}</span>}
-            </button>
-          ))}
+        <div role="tabpanel" id="admPanel" aria-labelledby={"admPanel" + tab} tabIndex={-1}>
+          {tab === 'overview' && <OverviewTab d={d} riders={riders} goTo={goTo} onStatus={onStatus} storeStatus={storeStatus} refresh={refresh} />}
+          {tab === 'stores' && <StoresTab stores={d.stores || []} storeStatus={storeStatus} refresh={() => { load(); reloadCatalog?.(); }} />}
+          {tab === 'orders' && <OrdersTab orders={d.orders || []} stores={d.stores || []} riders={riders} onStatus={onStatus} refresh={refresh} />}
+          {tab === 'riders' && <RidersTab />}
+          {tab === 'promos' && <PromosTab />}
+          {tab === 'finance' && <FinanceTab />}
+          {tab === 'users' && <UsersTab users={d.users || []} refresh={refresh} />}
+          {tab === 'password' && <PasswordHelpTab requests={d.resetRequests || []} refresh={refresh} />}
+          {tab === 'support' && <SupportTab tickets={d.tickets || []} conversations={d.conversations || []} refresh={refresh} />}
+          {tab === 'activity' && <ActivityTab />}
         </div>
-      </div>
-
-      <div role="tabpanel" id="admPanel" aria-labelledby={`atab-${tab}`} tabIndex={-1}>
-        {tab === 'overview' && <OverviewTab d={d} riders={riders} goTo={goTo} onStatus={onStatus} storeStatus={storeStatus} refresh={refresh} />}
-        {tab === 'stores' && <StoresTab stores={d.stores || []} storeStatus={storeStatus} refresh={() => { load(); reloadCatalog?.(); }} />}
-        {tab === 'orders' && <OrdersTab orders={d.orders || []} stores={d.stores || []} riders={riders} onStatus={onStatus} refresh={refresh} />}
-        {tab === 'riders' && <RidersTab />}
-        {tab === 'promos' && <PromosTab />}
-        {tab === 'finance' && <FinanceTab />}
-        {tab === 'users' && <UsersTab users={d.users || []} refresh={refresh} />}
-        {tab === 'password' && <PasswordHelpTab requests={d.resetRequests || []} refresh={refresh} />}
-        {tab === 'support' && <SupportTab tickets={d.tickets || []} conversations={d.conversations || []} refresh={refresh} />}
-        {tab === 'activity' && <ActivityTab />}
       </div>
     </section>
   );

@@ -65,9 +65,9 @@ export default function Browse() {
             {q && <button type="button" className="btn btn-link search-clear-lg" onClick={() => setParam('q', '')}>Clear</button>}
           </div>
         </form>
-        <div className="chip-row" role="group" aria-label="Filter by category">
+        <div className="chip-row category-filters" role="group" aria-label="Filter by category">
           {[{ value: 'all', label: 'All' }, ...CATEGORIES].map((c) => (
-            <button key={c.value} type="button" className="chip" aria-pressed={cat === c.value} onClick={() => setParam('cat', c.value)}>{c.label}</button>
+            <button key={c.value} type="button" className="chip" aria-pressed={cat === c.value} onClick={() => setParam('cat', c.value)}>{c.value === 'essentials' ? 'Essentials' : c.label}</button>
           ))}
         </div>
         {status === 'loading' ? <Loading /> : (

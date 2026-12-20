@@ -152,13 +152,13 @@ export default function PromosTab() {
                 const [label, cls] = promoState(p);
                 return (
                   <tr key={p.code}>
-                    <td><strong className="adm-code">{p.code}</strong>{p.description && <><br /><small className="text-body-secondary">{p.description}</small></>}</td>
-                    <td>{promoText(p)}</td>
-                    <td className="small">{p.minOrder ? `Min ${rs(p.minOrder)}` : 'No minimum'}{p.firstOrderOnly && <><br />First order only</>}</td>
-                    <td>{p.uses || 0}{p.maxUses ? ` / ${p.maxUses}` : ''}</td>
-                    <td className="small text-nowrap">{p.startsAt ? `From ${fmtDate(p.startsAt)}` : 'From now'}<br />{p.expiresAt ? `Until ${fmtDate(p.expiresAt)}` : 'No end date'}</td>
-                    <td><span className={`status-tag ${cls}`}>{label}</span></td>
-                    <td className="text-end text-nowrap">
+                    <td data-label="Code"><strong className="adm-code">{p.code}</strong>{p.description && <><br /><small className="text-body-secondary">{p.description}</small></>}</td>
+                    <td data-label="Discount">{promoText(p)}</td>
+                    <td data-label="Rules" className="small">{p.minOrder ? `Min ${rs(p.minOrder)}` : 'No minimum'}{p.firstOrderOnly && <><br />First order only</>}</td>
+                    <td data-label="Used">{p.uses || 0}{p.maxUses ? ` / ${p.maxUses}` : ''}</td>
+                    <td data-label="Dates" className="small text-nowrap">{p.startsAt ? `From ${fmtDate(p.startsAt)}` : 'From now'}<br />{p.expiresAt ? `Until ${fmtDate(p.expiresAt)}` : 'No end date'}</td>
+                    <td data-label="Status"><span className={`status-tag ${cls}`}>{label}</span></td>
+                    <td data-label="Actions" className="text-end text-nowrap">
                       <div className="form-check form-switch d-inline-block me-2 align-middle mb-0">
                         <input className="form-check-input" type="checkbox" role="switch" id={`pa-${p.code}`} checked={Boolean(p.active)} onChange={() => toggle(p)} />
                         <label className="form-check-label visually-hidden" htmlFor={`pa-${p.code}`}>{p.code} active</label>

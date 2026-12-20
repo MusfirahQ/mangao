@@ -1,3 +1,5 @@
+import Mangi from '../components/Mangi.jsx';
+import WorkspaceNav from '../components/WorkspaceNav.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AREAS, AREA_COORDS, COMSATS_LAHORE, isActive } from '../lib/data.js';
@@ -46,7 +48,7 @@ function ApplyForm() {
   };
   return (
     <div className="auth-card wide">
-      <h1 id="partnerTitle" className="h3">Sell on Mangao</h1>
+      <h1 id="partnerTitle" className="h3 d-flex align-items-center gap-2"><Mangi mood="wave" className="brand-mark" />Sell on Mangao</h1>
       <p className="page-sub mb-3">Tell us about your restaurant or shop. Once our team approves it, customers can order from you and you'll manage orders from your dashboard.</p>
       <form noValidate onSubmit={submit}>
         {errs.length > 0 && <div className="form-error-summary" role="alert"><strong>Please fix:</strong><ul>{errs.map((t) => <li key={t}>{t}</li>)}</ul></div>}
@@ -163,40 +165,23 @@ function Dashboard() {
   const unanswered = data.orders.filter((o) => o.rating && o.review && !o.reviewReply).length;
   const counts = { orders: activeCount, menu: data.products.length, reviews: unanswered || undefined };
 
-  const onTabKey = (e) => {
-    const i = TABS.findIndex(([k]) => k === tab);
-    let j = null;
-    if (e.key === 'ArrowRight') j = (i + 1) % TABS.length;
-    if (e.key === 'ArrowLeft') j = (i - 1 + TABS.length) % TABS.length;
-    if (e.key === 'Home') j = 0;
-    if (e.key === 'End') j = TABS.length - 1;
-    if (j === null) return;
-    e.preventDefault();
-    setTab(TABS[j][0]);
-    document.getElementById(`ptab-${TABS[j][0]}`)?.focus();
-  };
 
   return (
-    <div className="portal">
-      <TopBar store={s} onStore={onStore} />
-      {s.status === 'pending' && <PendingNotice store={s} products={data.products} />}
-      {s.status === 'suspended' && <p className="min-warn"><i className="bi bi-exclamation-octagon" aria-hidden="true" /><span>Your store is suspended and hidden from customers. Please contact Mangao support.</span></p>}
-      {error && <p className="min-warn" role="status"><i className="bi bi-wifi-off" aria-hidden="true" /><span>Connection problem: {error} We'll keep trying.</span></p>}
+    <div className="portal work-grid">
+      <WorkspaceNav tabs={TABS} active={tab} counts={counts} onChange={setTab} label="Store sections" panel="ppanel" urgent={newCount > 0} />
+      <div className="work-content">
+        <TopBar store={s} onStore={onStore} />
+        {s.status === 'pending' && <PendingNotice store={s} products={data.products} />}
+        {s.status === 'suspended' && <p className="min-warn"><i className="bi bi-exclamation-octagon" aria-hidden="true" /><span>Your store is suspended and hidden from customers. Please contact Mangao support.</span></p>}
+        {error && <p className="min-warn" role="status"><i className="bi bi-wifi-off" aria-hidden="true" /><span>Connection problem: {error} We'll keep trying.</span></p>}
 
-      <div className="portal-tabs" role="tablist" aria-label="Store sections" onKeyDown={onTabKey}>
-        {TABS.map(([k, label, icon]) => (
-          <button key={k} id={`ptab-${k}`} type="button" role="tab" className="portal-tab" aria-selected={tab === k} aria-controls="ppanel" tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>
-            <i className={`bi ${icon}`} aria-hidden="true" /> {label}
-            {counts[k] !== undefined && <span className={`seg-count ${k === 'orders' && newCount ? 'hot' : ''}`}>{counts[k]}</span>}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" id="ppanel" aria-labelledby={`ptab-${tab}`} tabIndex={-1}>
-        {tab === 'orders' && <OrdersBoard orders={data.orders} onStatus={onStatus} refresh={load} freshIds={freshIds} />}
-        {tab === 'menu' && <MenuPanel products={data.products} refresh={refresh} />}
-        {tab === 'store' && <StorePanel key={s.id} store={s} onStore={onStore} />}
-        {tab === 'reviews' && <ReviewsPanel store={s} orders={data.orders} refresh={load} />}
-        {tab === 'sales' && <SalesPanel />}
+        <div role="tabpanel" id="ppanel" aria-labelledby={"ppanel" + tab} tabIndex={-1}>
+          {tab === 'orders' && <OrdersBoard orders={data.orders} onStatus={onStatus} refresh={load} freshIds={freshIds} />}
+          {tab === 'menu' && <MenuPanel products={data.products} refresh={refresh} />}
+          {tab === 'store' && <StorePanel key={s.id} store={s} onStore={onStore} />}
+          {tab === 'reviews' && <ReviewsPanel store={s} orders={data.orders} refresh={load} />}
+          {tab === 'sales' && <SalesPanel />}
+        </div>
       </div>
     </div>
   );
@@ -209,7 +194,7 @@ export default function Partner() {
     <section className="container-xl page-pad" aria-labelledby="partnerTitle">
       {!user ? (
         <div className="auth-card wide">
-          <h1 id="partnerTitle" className="h3">Sell on Mangao</h1>
+          <h1 id="partnerTitle" className="h3 d-flex align-items-center gap-2"><Mangi mood="wave" className="brand-mark" />Sell on Mangao</h1>
           <p className="page-sub">Reach customers across Lahore. Create an account or log in, then fill in a short form about your restaurant or shop.</p>
           <Link to="/login" state={{ from: '/partner', reason: 'Log in or create an account to sell on Mangao.' }} className="btn btn-mango btn-lg">Log in or sign up</Link>
         </div>

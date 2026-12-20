@@ -47,7 +47,7 @@ export default function TopBar({ store: s, onStore }) {
         <div>
           <h1 id="partnerTitle" className="portal-name">{s.name}</h1>
           <p className="portal-sub">{s.kind} · {s.area}
-            {s.status === 'active' && <> · <Link to={`/store/${s.id}`}>View my store page</Link></>}
+            {s.status === 'active' && <> · <Link to={`/store/${s.id}`}>View store</Link></>}
           </p>
         </div>
       </div>
@@ -58,13 +58,16 @@ export default function TopBar({ store: s, onStore }) {
         </button>
         <p id="openStateText" className="open-state" aria-live="polite">{stateText}</p>
       </div>
-      <div className="portal-tools">
-        <SoundToggle testKind="order" />
-        {perm === 'default' && (
-          <button type="button" className="btn btn-outline-dark" onClick={enableAlerts}><i className="bi bi-window-stack" aria-hidden="true" /> Enable desktop alerts</button>
-        )}
-        {perm === 'denied' && <span className="small text-body-secondary"><i className="bi bi-bell-slash" aria-hidden="true" /> Desktop alerts blocked in browser</span>}
-      </div>
+      <details className="portal-alerts">
+        <summary>Sound and notifications</summary>
+        <div className="portal-tools">
+          <SoundToggle testKind="order" />
+          {perm === 'default' && (
+            <button type="button" className="btn btn-outline-dark" onClick={enableAlerts}><i className="bi bi-window-stack" aria-hidden="true" /> Enable desktop alerts</button>
+          )}
+          {perm === 'denied' && <span className="small text-body-secondary"><i className="bi bi-bell-slash" aria-hidden="true" /> Desktop alerts blocked in browser</span>}
+        </div>
+      </details>
     </header>
   );
 }

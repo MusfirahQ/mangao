@@ -1,15 +1,5 @@
 /* Admin panel, Mangao Assistant chat widget. Uses the variables from styles.css. */
 
-/* ---------- Admin: tabs ---------- */
-.adm-tabs-wrap { position: relative; margin: var(--s-3, 12px) 0 var(--s-5, 24px); }
-.adm-tabs { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; -webkit-overflow-scrolling: touch;
-  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-pill); padding: 4px; scroll-padding-inline: 8px; }
-.adm-tab { flex: 0 0 auto; border: 0; background: transparent; border-radius: var(--r-pill); padding: 8px 14px; font-weight: 600; color: var(--text-2);
-  min-height: 40px; display: inline-flex; gap: 7px; align-items: center; white-space: nowrap; font-size: .92rem; }
-.adm-tab:hover { color: var(--text); }
-.adm-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }
-.adm-tab[aria-selected="true"] .seg-count { background: var(--mango); color: var(--charcoal); }
-.adm-tab:focus-visible { outline: none; box-shadow: var(--focus); }
 #admPanel:focus { outline: none; }
 
 /* ---------- Admin: stat cards ---------- */
@@ -69,8 +59,6 @@ html[data-theme="dark"] .adm-stat.alert { background: #2E2618; }
   .adm-overview-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 575.98px) {
-  .adm-tabs-wrap { margin-inline: calc(-1 * var(--bs-gutter-x, 1.5rem) * .5); }
-  .adm-tabs { border-radius: 0; border-inline: 0; }
   .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .adm-stat { grid-template-columns: 1fr; padding: 12px; }
   .adm-stat > .bi { display: none; }
@@ -112,7 +100,7 @@ html.reduce-motion .chat-typing .dots span { animation: none; opacity: .6; }
 .chat-assist-inline { height: 440px; border-top: 1px solid var(--line); }
 
 /* floating widget: bottom-left so it does not cover the notification stack on the right */
-.chat-widget { position: fixed; left: 20px; bottom: 20px; z-index: 1060; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; pointer-events: none; }
+.chat-widget { position: fixed; left: 20px; bottom: 20px; z-index: 1036; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; pointer-events: none; }
 .chat-widget > * { pointer-events: auto; }
 .chat-fab { display: inline-flex; align-items: center; gap: 8px; height: 52px; min-width: 52px; padding: 0 18px; border: 0; border-radius: var(--r-pill);
   background: var(--charcoal); color: #fff; font-weight: 700; box-shadow: var(--shadow-2), 0 2px 6px rgba(0, 0, 0, .15); }
@@ -127,19 +115,21 @@ html[data-theme="dark"] .chat-fab .bi { color: var(--charcoal); }
 html[data-theme="dark"] .msg.msg-error { background: #3A1F1B; color: #F4C3BB; border-color: #6B3129; }
 
 @media (max-width: 991.98px) {
-  /* sit above the mobile bottom nav, and above the basket bar when it shows */
-  .chat-widget { left: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); }
-  body.has-basket .chat-widget { bottom: calc(140px + env(safe-area-inset-bottom)); }
-  .chat-fab { height: 46px; min-width: 46px; padding: 0 14px; }
-  .chat-fab.open { width: 46px; }
-  .chat-widget-panel { height: min(520px, calc(100vh - 220px)); }
-}
-@media (max-width: 767.98px) {
+  /* Reserve the final navigation slot for the assistant when available. */
   .chat-widget.on-checkout { display: none; }
-}
-@media (max-width: 575.98px) {
-  .chat-fab-label { display: none; }
-  .chat-fab { padding: 0; width: 46px; justify-content: center; }
-  .chat-widget-panel { width: calc(100vw - 24px); }
+  body:has(.chat-widget:not(.on-checkout)) .bottom-nav { padding-right: calc(100% / 6); }
+  .chat-widget { left: auto; right: 0; bottom: env(safe-area-inset-bottom); width: calc(100% / 6); }
+  .chat-widget .chat-fab, html[data-theme="dark"] .chat-widget .chat-fab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; padding: 0; width: 100%; min-width: 0; height: 64px; border-radius: 0;
+    background: transparent; color: var(--text-2); box-shadow: none; font-size: .72rem; font-weight: 600;
+  }
+  .chat-widget .chat-fab:focus-visible { outline: 2px solid var(--mango-deep); outline-offset: -3px; }
+  .chat-fab .help-icon { height: 31px; width: 31px; }
+  .chat-widget .chat-fab.open .bi { color: var(--text); }
+  .chat-widget-panel {
+    position: fixed; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom));
+    width: min(380px, calc(100vw - 24px)); height: min(560px, calc(100dvh - 100px - env(safe-area-inset-bottom)));
+  }
 }
 @media print { .chat-widget { display: none; } }

@@ -54,10 +54,10 @@ export default function FinanceTab() {
               <thead><tr><th scope="col">Store</th><th scope="col">Orders</th><th scope="col">Sales</th><th scope="col">Commission</th><th scope="col">To pay</th><th scope="col">Oldest unpaid</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr></thead>
               <tbody>{stores.map((s) => (
                 <tr key={s.storeId}>
-                  <td><strong>{s.name}</strong></td><td>{s.orders}</td><td>{rs(s.sales)}</td><td>{rs(s.commission)}</td>
-                  <td className="fw-semibold">{rs(s.payable)}</td>
-                  <td className="small">{s.oldestUnsettledAt ? fmtDate(s.oldestUnsettledAt) : '—'}</td>
-                  <td className="text-end"><button type="button" className="btn btn-sm btn-dark text-nowrap" disabled={!(s.payable > 0)} onClick={() => settleStore(s)}>Mark paid<span className="visually-hidden"> to {s.name}</span></button></td>
+                  <td data-label="Store"><strong>{s.name}</strong></td><td data-label="Orders">{s.orders}</td><td data-label="Sales">{rs(s.sales)}</td><td data-label="Commission">{rs(s.commission)}</td>
+                  <td data-label="To pay" className="fw-semibold">{rs(s.payable)}</td>
+                  <td data-label="Oldest unpaid" className="small">{s.oldestUnsettledAt ? fmtDate(s.oldestUnsettledAt) : '—'}</td>
+                  <td data-label="Actions" className="text-end"><button type="button" className="btn btn-sm btn-dark text-nowrap" disabled={!(s.payable > 0)} onClick={() => settleStore(s)}>Mark paid<span className="visually-hidden"> to {s.name}</span></button></td>
                 </tr>
               ))}</tbody>
             </table>
@@ -73,11 +73,11 @@ export default function FinanceTab() {
               <thead><tr><th scope="col">Rider</th><th scope="col">Phone</th><th scope="col">Orders</th><th scope="col">Cash to hand in</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr></thead>
               <tbody>{riders.map((r) => (
                 <tr key={r.riderId}>
-                  <td><strong>{r.name}</strong></td>
-                  <td>{r.phone ? <a href={`tel:${r.phone}`}>{r.phone}</a> : '—'}</td>
-                  <td>{r.orders}</td>
-                  <td className="fw-semibold">{rs(r.cash)}</td>
-                  <td className="text-end"><button type="button" className="btn btn-sm btn-dark text-nowrap" disabled={!(r.cash > 0)} onClick={() => settleRider(r)}>Mark received<span className="visually-hidden"> from {r.name}</span></button></td>
+                  <td data-label="Rider"><strong>{r.name}</strong></td>
+                  <td data-label="Phone">{r.phone ? <a href={`tel:${r.phone}`}>{r.phone}</a> : '—'}</td>
+                  <td data-label="Orders">{r.orders}</td>
+                  <td data-label="Cash to hand in" className="fw-semibold">{rs(r.cash)}</td>
+                  <td data-label="Actions" className="text-end"><button type="button" className="btn btn-sm btn-dark text-nowrap" disabled={!(r.cash > 0)} onClick={() => settleRider(r)}>Mark received<span className="visually-hidden"> from {r.name}</span></button></td>
                 </tr>
               ))}</tbody>
             </table>

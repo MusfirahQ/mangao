@@ -71,18 +71,18 @@ export default function RidersTab() {
               <thead><tr><th scope="col">Rider</th><th scope="col">Phone</th><th scope="col">Vehicle</th><th scope="col">Active</th><th scope="col">Delivered</th><th scope="col">Cash to hand in</th><th scope="col">Last seen</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr></thead>
               <tbody>{riders.map((r) => (
                 <tr key={r.id}>
-                  <td>
+                  <td data-label="Rider">
                     <span className={`adm-dot ${r.online ? 'on' : ''}`} aria-hidden="true" />
                     <strong>{r.name}</strong><span className="visually-hidden">{r.online ? ' (online)' : ' (offline)'}</span>
                     <br /><small className="text-body-secondary">{r.email}</small>
                   </td>
-                  <td>{r.phone ? <a href={`tel:${r.phone}`}>{r.phone}</a> : '—'}</td>
-                  <td>{r.vehicle || '—'}</td>
-                  <td>{r.activeOrders || 0}</td>
-                  <td>{r.deliveredCount || 0}</td>
-                  <td className={r.cashToHandIn ? 'fw-semibold' : ''}>{rs(r.cashToHandIn)}</td>
-                  <td>{r.lastSeenAt ? <span title={fmtDate(r.lastSeenAt)}>{agoText(r.lastSeenAt)}</span> : 'Never'}</td>
-                  <td className="text-end"><button type="button" className="btn btn-sm btn-outline-danger" onClick={() => remove(r)}>Remove<span className="visually-hidden"> {r.name}</span></button></td>
+                  <td data-label="Phone">{r.phone ? <a href={`tel:${r.phone}`}>{r.phone}</a> : '—'}</td>
+                  <td data-label="Vehicle">{r.vehicle || '—'}</td>
+                  <td data-label="Active">{r.activeOrders || 0}</td>
+                  <td data-label="Delivered">{r.deliveredCount || 0}</td>
+                  <td data-label="Cash to hand in" className={r.cashToHandIn ? 'fw-semibold' : ''}>{rs(r.cashToHandIn)}</td>
+                  <td data-label="Last seen">{r.lastSeenAt ? <span title={fmtDate(r.lastSeenAt)}>{agoText(r.lastSeenAt)}</span> : 'Never'}</td>
+                  <td data-label="Actions" className="text-end"><button type="button" className="btn btn-sm btn-outline-danger" onClick={() => remove(r)}>Remove<span className="visually-hidden"> {r.name}</span></button></td>
                 </tr>
               ))}</tbody>
             </table>

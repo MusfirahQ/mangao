@@ -96,27 +96,27 @@ export default function StoresTab({ stores, storeStatus, refresh }) {
             <thead><tr><th scope="col">Store</th><th scope="col">Area</th><th scope="col">Owner</th><th scope="col">Commission</th><th scope="col">Featured</th><th scope="col">Status</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr></thead>
             <tbody>{list.map((s) => (
               <tr key={s.id}>
-                <td>
+                <td data-label="Store">
                   <span className="d-flex align-items-center gap-2">
                     <VendorLogo vendor={s} />
                     <span><strong>{s.name}</strong>{s.isDemo && <span className="badge text-bg-light ms-1">Demo listing</span>}<br /><small className="text-body-secondary">{s.kind}</small></span>
                   </span>
                 </td>
-                <td>{s.area}</td>
-                <td>
+                <td data-label="Area">{s.area}</td>
+                <td data-label="Owner">
                   {s.ownerEmail && editOwner !== s.id
                     ? <span className="d-inline-flex align-items-center gap-1 flex-wrap">{s.ownerEmail}<button type="button" className="btn btn-sm btn-link p-0 ms-1" onClick={() => setEditOwner(s.id)}>Change<span className="visually-hidden"> owner of {s.name}</span></button></span>
                     : <OwnerForm store={s} refresh={refresh} onDone={s.ownerEmail ? () => setEditOwner(null) : undefined} />}
                 </td>
-                <td><CommissionInput store={s} refresh={refresh} /></td>
-                <td>
+                <td data-label="Commission"><CommissionInput store={s} refresh={refresh} /></td>
+                <td data-label="Featured">
                   <div className="form-check form-switch mb-0">
                     <input className="form-check-input" type="checkbox" role="switch" id={`ft-${s.id}`} checked={Boolean(s.featured)} onChange={() => toggleFeatured(s)} />
                     <label className="form-check-label visually-hidden" htmlFor={`ft-${s.id}`}>Feature {s.name} on the home page</label>
                   </div>
                 </td>
-                <td><span className={`status-tag ${s.status === 'active' ? 'done' : s.status === 'suspended' ? 'stopped' : ''}`}>{s.status === 'pending' ? 'Waiting' : s.status === 'active' ? 'Active' : 'Suspended'}</span></td>
-                <td className="text-end text-nowrap">
+                <td data-label="Status"><span className={`status-tag ${s.status === 'active' ? 'done' : s.status === 'suspended' ? 'stopped' : ''}`}>{s.status === 'pending' ? 'Waiting' : s.status === 'active' ? 'Active' : 'Suspended'}</span></td>
+                <td data-label="Actions" className="text-end text-nowrap">
                   {s.status !== 'active'
                     ? <button type="button" className="btn btn-sm btn-dark" onClick={() => storeStatus(s, 'active')}>{s.status === 'pending' ? 'Approve' : 'Reactivate'}</button>
                     : <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => storeStatus(s, 'suspended')}>Suspend</button>}

@@ -94,13 +94,6 @@
 .forgot-done > .bi { font-size: 2.4rem; color: var(--mango-deep); display: block; margin-bottom: 8px; }
 
 /* ---------- home: map card ---------- */
-.map-cta { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-5); padding: 14px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); color: var(--text); text-decoration: none; box-shadow: var(--shadow-1); }
-.map-cta:hover { border-color: var(--charcoal); color: var(--text); }
-.map-cta:focus-visible { outline: none; box-shadow: var(--focus); }
-.map-cta-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--mango); color: var(--charcoal); display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
-.map-cta-text { flex: 1; min-width: 0; }
-.map-cta-text strong { display: block; }
-.map-cta-text small { color: var(--text-2); }
 
 /* ---------- full Lahore map ---------- */
 .lm-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px var(--s-4); margin-bottom: var(--s-3); }

@@ -1,3 +1,4 @@
+import ModeToggle from './ModeToggle.jsx';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { rs, addrText } from '../lib/format.js';
@@ -169,16 +170,17 @@ export function AddressModal() {
   return (
     <Modal onClose={close} labelledBy="amTitle">
       <div className="modal-header">
-        <h2 className="modal-title h5" id="amTitle">Where should we deliver?</h2>
+        <h2 className="modal-title h5" id="amTitle">Order preferences</h2>
         <button type="button" className="btn-close" aria-label="Close" onClick={close} />
       </div>
       <div className="modal-body">
+        <div className="mb-3"><ModeToggle /></div>
         {!user ? <p className="text-body-secondary mb-0">Log in to save delivery addresses.</p>
           : !addresses.length ? <p className="text-body-secondary mb-0">You have no saved addresses yet.</p>
             : <div role="radiogroup" aria-label="Saved addresses">{addresses.map((a) => (
               <label className="addr-opt" key={a.id}>
                 <input type="radio" name="addrPick" checked={selected?.id === a.id}
-                  onChange={() => { cart.setAddressId(a.id); close(); toast(`Delivering to ${a.label}${a.area ? `, ${a.area}` : ''}`, { icon: 'bi-geo-alt-fill' }); }} />
+                  onChange={() => { cart.setAddressId(a.id); close(); toast(`${cart.mode === 'pickup' ? 'Pickup near' : 'Delivering to'} ${a.label}${a.area ? `, ${a.area}` : ''}`, { icon: 'bi-geo-alt-fill' }); }} />
                 <span><i className={`bi ${addrIcon(a.label)}`} aria-hidden="true" /><span><strong>{a.label}</strong><small>{addrText(a)}</small></span></span>
               </label>))}</div>}
         <Link to={user ? '/account' : '/login'} className="btn btn-outline-dark w-100 mt-3" onClick={close}>

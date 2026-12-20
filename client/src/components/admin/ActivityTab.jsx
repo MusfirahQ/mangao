@@ -36,11 +36,11 @@ export default function ActivityTab() {
               <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Target</th><th scope="col">Details</th></tr></thead>
               <tbody>{entries.map((e) => (
                 <tr key={e.id}>
-                  <td className="small text-nowrap">{fmtDate(e.at)}</td>
-                  <td className="small">{e.actorEmail || 'System'}</td>
-                  <td><span className="adm-action">{actionText(e.action)}</span></td>
-                  <td className="small">{e.target}</td>
-                  <td className="small text-body-secondary adm-details">{detailsText(e.details)}</td>
+                  <td data-label="When" className="small text-nowrap">{fmtDate(e.at)}</td>
+                  <td data-label="Who" className="small">{e.actorEmail || 'System'}</td>
+                  <td data-label="Action"><span className="adm-action">{actionText(e.action)}</span></td>
+                  <td data-label="Target" className="small">{e.target}</td>
+                  <td data-label="Details" className="small text-body-secondary adm-details">{detailsText(e.details)}</td>
                 </tr>
               ))}</tbody>
             </table>
