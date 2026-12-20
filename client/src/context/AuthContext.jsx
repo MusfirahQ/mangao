@@ -25,11 +25,16 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, [loadAccount]);
 
+  /** Use a user the server just logged in (login, sign-up or password reset). */
+  const acceptUser = async (u) => {
+    setUser(u);
+    if (u) await loadAccount();
+    return u;
+  };
+
   const signIn = async (path, body) => {
     const res = await api(path, { method: 'POST', body });
-    setUser(res.user);
-    await loadAccount();
-    return res.user;
+    return acceptUser(res.user);
   };
 
   const logout = async () => {
@@ -49,6 +54,9 @@ export function AuthProvider({ children }) {
     user, setUser, loading, favourites, setFavourites, addresses, setAddresses, reloadAddresses,
     login: (email, password) => signIn('/auth/login', { email, password }),
     register: (data) => signIn('/auth/register', data),
+    /** POST /api/auth/reset logs the person in; this stores them. */
+    resetPassword: (token, password) => signIn('/auth/reset', { token, password }),
+    acceptUser,
     logout,
     clearLocal: () => { setUser(null); setFavourites({ products: [], vendors: [] }); setAddresses([]); },
   };
@@ -56,3 +64,6 @@ export function AuthProvider({ children }) {
 }
 
 export const useAuth = () => useContext(AuthContext);
+
+/** Where each kind of account lands after logging in. */
+export const homeFor = (u) => ({ admin: '/admin', partner: '/partner', rider: '/rider' }[u?.role] || '/');

@@ -9,7 +9,7 @@ import { useUI } from '../context/UIContext.jsx';
 import { EmptyState, Loading } from '../components/Common.jsx';
 import Mangi from '../components/Mangi.jsx';
 import MapView from '../components/MapView.jsx';
-import { RateRow, useReorder } from '../components/OrderBits.jsx';
+import { RateRow, useReorder, orderOptionsText } from '../components/OrderBits.jsx';
 import useTitle from '../lib/useTitle.js';
 
 function mapStatusText(o) {
@@ -106,13 +106,28 @@ export default function Track() {
         </section>
       )}
 
+      {o.mode === 'delivery' && o.assignedRider && isActive(o) && (
+        <section className="panel rider-card" aria-label="Your rider">
+          <span className="rider-avatar" aria-hidden="true"><i className="bi bi-person-fill" /></span>
+          <div className="rider-info"><strong>{o.assignedRider.name}</strong><small>Your rider{o.status === 'on_the_way' ? ' is on the way' : ''}</small></div>
+          {o.assignedRider.phone && (
+            <a className="btn btn-dark btn-sm" href={`tel:${o.assignedRider.phone.replace(/[^\d+]/g, '')}`} aria-label={`Call ${o.assignedRider.name}`}>
+              <i className="bi bi-telephone-fill" aria-hidden="true" /> Call
+            </a>
+          )}
+        </section>
+      )}
+
       {!stopped && (
         <section className="panel map-panel" aria-labelledby="mapTitle">
           <div className="map-head"><h2 className="panel-title mb-0" id="mapTitle">{o.mode === 'pickup' ? 'Where to collect' : 'Live map'}</h2><span className="map-status">{mapStatusText(o)}</span></div>
           <MapView store={o.storeLocation} storeName={o.storeName} dest={o.mode === 'delivery' ? o.destination : null}
             rider={o.status === 'on_the_way' ? o.rider : null}
-            label={`Map showing ${o.mode === 'pickup' ? 'the store' : 'the store, your delivery area and the rider'}`} />
-          <p className="tiny-note mb-0">{o.mode === 'pickup' ? `${o.storeName}, ${o.storeArea || ''}` : 'The house pin marks your area, not your exact address. The rider pin moves live while your order is on the way.'}</p>
+            label={`Map showing ${o.mode === 'pickup' ? 'the store' : 'the store, your delivery location and the rider'}`} />
+          <p className="tiny-note mb-0">{o.mode === 'pickup' ? [o.storeName, o.storeArea].filter(Boolean).join(', ')
+            : o.destination && o.destination.approximate === false
+              ? 'The house pin is the exact spot you chose at checkout. The rider pin moves live while your order is on the way.'
+              : 'The house pin marks your area, not your exact address. The rider pin moves live while your order is on the way.'}</p>
         </section>
       )}
 
@@ -123,25 +138,32 @@ export default function Track() {
         {siblings.map((s) => <Link key={s.id} to={`/track/${s.id}`} className="btn btn-sm btn-outline-dark">Also in this checkout: {s.storeName}</Link>)}
       </div>
 
-      {done && <section className="panel"><h2 className="panel-title">How was it?</h2><RateRow order={o} /></section>}
+      {done && <section className="panel"><h2 className="panel-title">How was it?</h2><RateRow order={o} withReview /></section>}
 
       <div className="track-grid">
         <section className="panel" aria-labelledby="tdTitle">
           <h2 className="panel-title" id="tdTitle">Details</h2>
           <dl className="kv">
             <dt>Mode</dt><dd>{o.mode === 'pickup' ? 'Pickup' : 'Delivery'}</dd>
-            {o.mode === 'delivery' ? <><dt>Address</dt><dd>{o.address}</dd></> : <><dt>Pick up from</dt><dd>{o.storeName}, {o.storeArea || ''}</dd></>}
+            {o.mode === 'delivery'
+              ? <><dt>Address</dt><dd>{o.address}</dd>{o.landmark && <><dt>Landmark</dt><dd>{o.landmark}</dd></>}</>
+              : <><dt>Pick up from</dt><dd>{[o.storeName, o.storeArea].filter(Boolean).join(', ')}</dd></>}
+            {o.assignedRider && <><dt>Rider</dt><dd>{o.assignedRider.name}{o.assignedRider.phone && <> · <a href={`tel:${o.assignedRider.phone.replace(/[^\d+]/g, '')}`}>{o.assignedRider.phone}</a></>}</dd></>}
             <dt>Name</dt><dd>{o.contact.name}</dd>
             <dt>Contact</dt><dd>{[o.contact.phone, o.contact.email].filter(Boolean).join(' / ') || '—'}</dd>
-            <dt>When</dt><dd>{o.when}</dd>
-            <dt>Payment</dt><dd>{o.payment}{o.payment === 'Cash' ? ` — pay ${rs(o.total)} ${o.mode === 'pickup' ? 'at pickup' : 'on delivery'}` : <span className="text-body-secondary fw-normal"> (test option, not charged)</span>}</dd>
+            <dt>Payment</dt><dd>Cash: pay {rs(o.total)} {o.mode === 'pickup' ? 'at pickup' : 'on delivery'}</dd>
             {o.riderNote && <><dt>{o.mode === 'pickup' ? 'Pickup note' : 'Rider note'}</dt><dd>{o.riderNote}</dd></>}
             {o.notes && <><dt>Order notes</dt><dd>{o.notes}</dd></>}
           </dl>
         </section>
         <section className="panel" aria-labelledby="tiTitle">
           <h2 className="panel-title" id="tiTitle">Items</h2>
-          {o.items.map((i) => <div className="summary-line" key={i.productId}><span>{i.qty} × {i.name}</span><span>{rs(i.price * i.qty)}</span></div>)}
+          {o.items.map((i, n) => (
+            <div className="summary-line" key={`${i.productId}-${n}`}>
+              <span>{i.qty} × {i.name}{i.options?.length > 0 && <small className="line-opts">{orderOptionsText(i)}</small>}</span>
+              <span>{rs(i.price * i.qty)}</span>
+            </div>
+          ))}
           <ul className="totals mt-2 border-top pt-2">
             <li><span>Subtotal</span><span>{rs(o.subtotal)}</span></li>
             <li><span>Delivery fee</span><span>{o.deliveryFee ? rs(o.deliveryFee) : o.mode === 'pickup' ? rs(0) : 'Free'}</span></li>

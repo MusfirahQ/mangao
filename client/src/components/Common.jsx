@@ -1,28 +1,49 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IMAGES } from '../lib/data.js';
 import { initials, isLight } from '../lib/format.js';
 import { useSettings } from '../context/SettingsContext.jsx';
 import Mangi from './Mangi.jsx';
 
+const CAT_EMOJI = { food: '🍽️', groceries: '🛒', essentials: '🧴', shop: '🛍️' };
+const isUpload = (ref) => typeof ref === 'string' && ref.startsWith('img:') && ref.length > 4;
+
+/** URL for an image value: "img:<id>" (uploaded photo) or a built-in picture key. null if there is no photo. */
+export function imageUrl(ref) {
+  if (isUpload(ref)) return `/api/images/${encodeURIComponent(ref.slice(4))}`;
+  return IMAGES[ref]?.photo || null;
+}
+
 /** Photo with an emoji illustration behind it (shown if the photo is off or fails to load). */
 export function ImgTile({ image, cat, alt = '', className = '', as: Tag = 'div', ...rest }) {
   const { settings } = useSettings();
-  const im = IMAGES[image] || { photo: null, emoji: '🛍️' };
+  const emoji = isUpload(image) ? CAT_EMOJI[cat] || '🛍️' : (IMAGES[image]?.emoji || '🛍️');
+  const src = imageUrl(image);
   const [state, setState] = useState('loading');
-  const showPhoto = settings.photos && im.photo && state !== 'failed';
+  useEffect(() => { setState('loading'); }, [src]);
+  const showPhoto = settings.photos && src && state !== 'failed';
   return (
     <Tag className={`img-tile ${className}`} data-cat={cat} {...rest}>
-      <span className="tile-emoji" aria-hidden="true">{im.emoji}</span>
+      <span className="tile-emoji" aria-hidden="true">{emoji}</span>
       {showPhoto && (
-        <img className={`tile-img ${state === 'loaded' ? 'loaded' : ''}`} src={im.photo} alt={alt} loading="lazy" decoding="async"
+        <img key={src} className={`tile-img ${state === 'loaded' ? 'loaded' : ''}`} src={src} alt={alt} loading="lazy" decoding="async"
           onLoad={() => setState('loaded')} onError={() => setState('failed')} />
       )}
     </Tag>
   );
 }
 
-/** Coloured square with the store's initials */
+/** The store's uploaded logo, or a coloured square with its initials */
 export function VendorLogo({ vendor, style }) {
+  const [failed, setFailed] = useState(false);
+  const logo = isUpload(vendor.logo) && !failed ? imageUrl(vendor.logo) : null;
+  useEffect(() => { setFailed(false); }, [vendor.logo]);
+  if (logo) {
+    return (
+      <span className="vendor-logo has-img" aria-hidden="true" style={style}>
+        <img src={logo} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+      </span>
+    );
+  }
   const txt = initials(vendor.name);
   const color = /^#[0-9a-fA-F]{6}$/.test(vendor.color) ? vendor.color : '#202124';
   return (

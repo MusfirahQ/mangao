@@ -7,19 +7,31 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useUI } from '../context/UIContext.jsx';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { api } from '../lib/api.js';
+import { lineKey } from '../lib/pricing.js';
 import { ImgTile } from './Common.jsx';
 
 const categoryLabel = (v) => CATEGORIES.find((c) => c.value === v)?.label || v;
 
-/** Add button, or − qty + stepper once the item is in the basket */
+/** Add button, or − qty + stepper once the item is in the basket.
+    Items with options (size, add-ons…) open the item popup instead, so the options can be chosen. */
 export function AddControl({ product }) {
   const cart = useCart();
   const { vendorById } = useCatalog();
-  const { toast, openCart } = useUI();
+  const { toast, openCart, openProduct } = useUI();
   const v = vendorById(product.vendorId);
   if (!product.available) return <button type="button" className="add-btn" disabled>Sold out</button>;
   if (v && !v.isOpen) return <button type="button" className="add-btn" disabled>Closed</button>;
   const qty = cart.qtyOf(product.id);
+  if (product.optionGroups?.length) {
+    return (
+      <button type="button" className="add-btn" aria-haspopup="dialog" onClick={() => openProduct(product.id)}
+        aria-label={`Choose options and add ${product.name}${qty ? `. ${qty} in your basket` : ''}`}>
+        <i className="bi bi-plus-lg" aria-hidden="true" /><span className="lbl">Add</span>
+        {qty > 0 && <span className="add-qty-badge" aria-hidden="true">{qty}</span>}
+      </button>
+    );
+  }
+  const key = lineKey(product.id);
   if (!qty) {
     return (
       <button type="button" className="add-btn" aria-label={`Add ${product.name} to basket`}
@@ -31,10 +43,10 @@ export function AddControl({ product }) {
   return (
     <div className="stepper" role="group" aria-label={`Quantity of ${product.name}`}>
       {qty === 1
-        ? <button type="button" aria-label={`Remove ${product.name} from basket`} onClick={() => cart.remove(product.id)}><i className="bi bi-trash3" aria-hidden="true" /></button>
-        : <button type="button" aria-label={`Decrease quantity of ${product.name}`} onClick={() => cart.setQty(product.id, qty - 1)}><i className="bi bi-dash-lg" aria-hidden="true" /></button>}
+        ? <button type="button" aria-label={`Remove ${product.name} from basket`} onClick={() => cart.remove(key)}><i className="bi bi-trash3" aria-hidden="true" /></button>
+        : <button type="button" aria-label={`Decrease quantity of ${product.name}`} onClick={() => cart.setQty(key, qty - 1)}><i className="bi bi-dash-lg" aria-hidden="true" /></button>}
       <span className="qty" aria-live="polite">{qty}</span>
-      <button type="button" aria-label={`Increase quantity of ${product.name}`} onClick={() => cart.setQty(product.id, qty + 1)}><i className="bi bi-plus-lg" aria-hidden="true" /></button>
+      <button type="button" aria-label={`Increase quantity of ${product.name}`} onClick={() => cart.setQty(key, qty + 1)}><i className="bi bi-plus-lg" aria-hidden="true" /></button>
     </div>
   );
 }
@@ -85,7 +97,7 @@ export function ProductCard({ product }) {
         <h3 className="p-name"><button type="button" onClick={() => openProduct(product.id)}>{product.name}</button></h3>
         <p className="p-desc">{product.description}</p>
         <div className="p-foot">
-          <span className="p-price">{rs(product.price)}</span>
+          <span className="p-price">{rs(product.price)}{product.optionGroups?.length > 0 && <small className="p-opts"> + options</small>}</span>
           <div className="p-action"><AddControl product={product} /></div>
         </div>
       </div>
@@ -104,7 +116,7 @@ export function MenuItem({ product }) {
         </h3>
         <p className="p-desc">{product.description}</p>
         <div className="p-foot justify-content-start gap-2">
-          <span className="p-price">{rs(product.price)}</span>
+          <span className="p-price">{rs(product.price)}{product.optionGroups?.length > 0 && <small className="p-opts"> + options</small>}</span>
           {!product.available && <span className="p-cat">Sold out</span>}
           <FavButton kind="products" id={product.id} name={product.name} className="fav-mini" />
         </div>

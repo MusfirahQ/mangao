@@ -1,21 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AREAS, CATEGORIES, IMAGES, isActive } from '../lib/data.js';
-import { rs, PHONE_RE, normPhone } from '../lib/format.js';
+import { AREAS, AREA_COORDS, COMSATS_LAHORE, isActive } from '../lib/data.js';
+import { rs, PHONE_RE, normPhone, plural } from '../lib/format.js';
 import { api } from '../lib/api.js';
 import usePolling from '../lib/usePolling.js';
 import useStatusChange from '../lib/useStatusChange.js';
+import { notify } from '../lib/notify.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import { useUI } from '../context/UIContext.jsx';
 import { EmptyState, Loading } from '../components/Common.jsx';
-import DashOrderCard from '../components/DashOrderCard.jsx';
+import MapPicker from '../components/MapPicker.jsx';
+import TopBar from '../components/partner/TopBar.jsx';
+import OrdersBoard from '../components/partner/OrdersBoard.jsx';
+import MenuPanel from '../components/partner/MenuPanel.jsx';
+import StorePanel from '../components/partner/StorePanel.jsx';
+import ReviewsPanel from '../components/partner/ReviewsPanel.jsx';
+import SalesPanel from '../components/partner/SalesPanel.jsx';
 import useTitle from '../lib/useTitle.js';
 
 function ApplyForm() {
   const { setUser } = useAuth();
   const { toast } = useUI();
   const [f, setF] = useState({ name: '', type: 'restaurant', kind: '', area: '', address: '', phone: '' });
+  const [pin, setPin] = useState(null);
   const [errs, setErrs] = useState([]);
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -31,7 +39,7 @@ function ApplyForm() {
     if (x.length) return;
     setBusy(true);
     try {
-      const res = await api('/partner/apply', { method: 'POST', body: f });
+      const res = await api('/partner/apply', { method: 'POST', body: { ...f, ...(pin ? { pin } : {}) } });
       setUser(res.user);
       toast('Application sent! Add your menu while you wait for approval.', { icon: 'bi-shop', type: 'ok', ms: 5000 });
     } catch (err) { setErrs([err.message]); } finally { setBusy(false); }
@@ -49,6 +57,11 @@ function ApplyForm() {
           <div className="col-sm-6"><label htmlFor="paArea" className="form-label">Area</label><select id="paArea" className="form-select" value={f.area} onChange={set('area')}><option value="">Choose an area</option>{AREAS.map((a) => <option key={a}>{a}</option>)}</select></div>
           <div className="col-12"><label htmlFor="paAddress" className="form-label">Full address</label><input id="paAddress" className="form-control" maxLength={200} value={f.address} onChange={set('address')} /></div>
           <div className="col-sm-6"><label htmlFor="paPhone" className="form-label">Contact number</label><input id="paPhone" type="tel" className="form-control" placeholder="03XX XXXXXXX" value={f.phone} onChange={set('phone')} /></div>
+          <div className="col-12">
+            <span className="form-label d-block">Exact location on the map <span className="opt">optional</span></span>
+            <p className="small text-body-secondary mb-2">Drop the pin on your shop so riders find you. You can change it later.</p>
+            <MapPicker value={pin} onChange={setPin} center={AREA_COORDS[f.area] || COMSATS_LAHORE} height={260} label="Your shop's location" />
+          </div>
         </div>
         <button type="submit" className="btn btn-mango btn-lg mt-3" disabled={busy}>{busy ? 'Sending…' : 'Submit for approval'}</button>
       </form>
@@ -56,161 +69,136 @@ function ApplyForm() {
   );
 }
 
-const IMAGE_KEYS = Object.keys(IMAGES).filter((k) => !['supermarket', 'supermarket2', 'aisle', 'pharmacy', 'bakery'].includes(k));
-
-function MenuPanel({ data, refresh }) {
-  const { toast, toastError, confirm } = useUI();
-  const blank = { name: '', section: '', price: '', category: 'food', description: '', image: IMAGE_KEYS[0] };
-  const [f, setF] = useState(blank);
-  const [err, setErr] = useState('');
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const add = async (e) => {
-    e.preventDefault();
-    if (f.name.trim().length < 2) return setErr('Enter the item name.');
-    if (!Number.isInteger(Number(f.price)) || Number(f.price) < 1) return setErr('Enter a price in rupees (whole number).');
-    setErr('');
-    try {
-      await api('/partner/products', { method: 'POST', body: { ...f, price: Number(f.price) } });
-      setF({ ...blank, section: f.section, category: f.category });
-      toast(`${f.name} added to your menu`, { icon: 'bi-plus-circle' });
-      refresh();
-    } catch (e2) { setErr(e2.message); }
-  };
-  const patch = async (p, body, msg) => {
-    try { await api(`/partner/products/${encodeURIComponent(p.id)}`, { method: 'PATCH', body }); toast(msg); refresh(); } catch (e) { toastError(e); refresh(); }
-  };
-  const remove = async (p) => {
-    if (!(await confirm({ title: `Delete ${p.name}?`, text: 'It will be removed from your menu.', confirmLabel: 'Delete' }))) return;
-    try { await api(`/partner/products/${encodeURIComponent(p.id)}`, { method: 'DELETE' }); toast(`${p.name} deleted`, { icon: 'bi-trash3' }); refresh(); } catch (e) { toastError(e); }
-  };
-  return (
-    <>
-      <form className="panel" noValidate onSubmit={add}>
-        <h2 className="panel-title">Add a menu item</h2>
-        {err && <div className="form-error-summary" role="alert">{err}</div>}
-        <div className="row g-2">
-          <div className="col-md-4"><label htmlFor="prName" className="form-label">Item name</label><input id="prName" className="form-control" maxLength={80} value={f.name} onChange={set('name')} /></div>
-          <div className="col-md-3"><label htmlFor="prSection" className="form-label">Menu section</label><input id="prSection" className="form-control" maxLength={40} placeholder="e.g. Burgers" list="sectionList" value={f.section} onChange={set('section')} />
-            <datalist id="sectionList">{[...new Set(data.products.map((p) => p.section))].map((s) => <option key={s} value={s} />)}</datalist></div>
-          <div className="col-md-2"><label htmlFor="prPrice" className="form-label">Price (Rs.)</label><input id="prPrice" type="number" min="1" step="1" className="form-control" value={f.price} onChange={set('price')} /></div>
-          <div className="col-md-3"><label htmlFor="prCategory" className="form-label">Category</label><select id="prCategory" className="form-select" value={f.category} onChange={set('category')}>{CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</select></div>
-          <div className="col-md-8"><label htmlFor="prDesc" className="form-label">Short description <span className="opt">optional</span></label><input id="prDesc" className="form-control" maxLength={200} value={f.description} onChange={set('description')} /></div>
-          <div className="col-md-4"><label htmlFor="prImage" className="form-label">Picture</label><select id="prImage" className="form-select" value={f.image} onChange={set('image')}>{IMAGE_KEYS.map((k) => <option key={k} value={k}>{IMAGES[k].emoji} {k}</option>)}</select></div>
-        </div>
-        <button type="submit" className="btn btn-dark mt-3">Add item</button>
-      </form>
-      {data.products.length ? (
-        <div className="table-responsive panel p-0">
-          <table className="table align-middle mb-0 dash-table">
-            <thead><tr><th>Item</th><th>Section</th><th>Price (Rs.)</th><th>Available</th><th /></tr></thead>
-            <tbody>{data.products.map((p) => (
-              <tr key={p.id}>
-                <td><span className="me-2" aria-hidden="true">{IMAGES[p.image]?.emoji || '🛍️'}</span>{p.name}</td>
-                <td>{p.section}</td>
-                <td><input type="number" min="1" step="1" className="form-control form-control-sm price-input" defaultValue={p.price} aria-label={`Price of ${p.name}`}
-                  onBlur={(e) => { const v = Number(e.target.value); if (v !== p.price) patch(p, { price: v }, `${p.name}: price is now ${rs(v)}`); }}
-                  onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} /></td>
-                <td><div className="form-check form-switch m-0"><input className="form-check-input" type="checkbox" role="switch" checked={p.available} aria-label={`${p.name} available`}
-                  onChange={(e) => patch(p, { available: e.target.checked }, `${p.name} is ${e.target.checked ? 'available' : 'sold out'}`)} /></div></td>
-                <td className="text-end"><button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Delete ${p.name}`} onClick={() => remove(p)}><i className="bi bi-trash3" aria-hidden="true" /></button></td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-      ) : <EmptyState title="No menu items yet" text="Add your first item above." />}
-    </>
-  );
+/** "Delivery to Johar Town" — the area name from the address if we can spot one. */
+function whereText(o) {
+  if (o.mode === 'pickup') return 'Pickup';
+  const area = AREAS.find((a) => (o.address || '').toLowerCase().includes(a.toLowerCase()));
+  if (area) return `Delivery to ${area}`;
+  const short = (o.address || '').split(',').map((s) => s.trim()).filter(Boolean).pop();
+  return short ? `Delivery to ${short.slice(0, 30)}` : 'Delivery';
 }
 
-function SettingsPanel({ store, refresh }) {
-  const { toast, toastError } = useUI();
-  const [f, setF] = useState({ etaMin: store.eta[0], etaMax: store.eta[1], deliveryFee: store.deliveryFee, minOrder: store.minOrder });
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const save = async (e) => {
-    e.preventDefault();
-    try { await api('/partner/store', { method: 'PATCH', body: f }); toast('Store settings saved', { icon: 'bi-check2-circle', type: 'ok' }); refresh(); } catch (e2) { toastError(e2); }
-  };
+function PendingNotice({ store, products }) {
+  const steps = [
+    [products.length > 0, 'Add your menu items', 'menu'],
+    [products.some((p) => p.image && String(p.image).startsWith('img:')) || Boolean(store.logo), 'Add photos of your food and your logo', 'store'],
+    [Boolean(store.hours?.length) || Boolean(store.location), 'Set your opening hours and map pin', 'store'],
+  ];
   return (
-    <form className="panel" noValidate onSubmit={save}>
-      <h2 className="panel-title">Delivery settings</h2>
-      <div className="row g-3">
-        <div className="col-sm-3"><label htmlFor="ssEtaMin" className="form-label">Fastest time (min)</label><input id="ssEtaMin" type="number" min="5" className="form-control" value={f.etaMin} onChange={set('etaMin')} /></div>
-        <div className="col-sm-3"><label htmlFor="ssEtaMax" className="form-label">Slowest time (min)</label><input id="ssEtaMax" type="number" min="5" className="form-control" value={f.etaMax} onChange={set('etaMax')} /></div>
-        <div className="col-sm-3"><label htmlFor="ssFee" className="form-label">Delivery fee (Rs.)</label><input id="ssFee" type="number" min="0" className="form-control" value={f.deliveryFee} onChange={set('deliveryFee')} /></div>
-        <div className="col-sm-3"><label htmlFor="ssMin" className="form-label">Minimum order (Rs.)</label><input id="ssMin" type="number" min="0" className="form-control" value={f.minOrder} onChange={set('minOrder')} /></div>
+    <section className="pending-hero" aria-labelledby="pendingTitle">
+      <i className="bi bi-hourglass-split" aria-hidden="true" />
+      <div>
+        <h2 id="pendingTitle" className="h5 mb-1">We're reviewing your store</h2>
+        <p className="mb-2">The Mangao team will check your details, usually within one working day. You can get everything ready now:</p>
+        <ul className="pending-steps">
+          {steps.map(([done, text]) => <li key={text} className={done ? 'done' : ''}><i className={`bi ${done ? 'bi-check-circle-fill' : 'bi-circle'}`} aria-hidden="true" /> {text}</li>)}
+        </ul>
       </div>
-      <button type="submit" className="btn btn-dark mt-3">Save settings</button>
-    </form>
+    </section>
   );
 }
+
+const TABS = [
+  ['orders', 'Orders', 'bi-receipt'],
+  ['menu', 'Menu', 'bi-journal-text'],
+  ['store', 'Store & hours', 'bi-shop'],
+  ['reviews', 'Reviews', 'bi-star'],
+  ['sales', 'Sales', 'bi-graph-up'],
+];
 
 function Dashboard() {
   const { reload: reloadCatalog } = useCatalog();
-  const { toast, toastError } = useUI();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('orders');
-  const seen = useRef(null);
+  const [freshIds, setFreshIds] = useState(() => new Set());
+  const seen = useRef(null); // every order id seen so far (null until the first load)
+  const onStatusRef = useRef(null);
 
   const load = useCallback(async () => {
     try {
       const res = await api('/partner/store');
-      // tell the owner about new orders that arrived since the last refresh
-      const placed = res.orders.filter((o) => o.status === 'placed').map((o) => o.id);
-      if (seen.current) {
-        const fresh = placed.filter((id) => !seen.current.has(id));
-        if (fresh.length) toast(`${fresh.length} new order${fresh.length > 1 ? 's' : ''}!`, { icon: 'bi-bell-fill', type: 'ok', ms: 6000 });
+      const fresh = res.orders.filter((o) => o.status === 'placed' && seen.current && !seen.current.has(o.id));
+      if (fresh.length) {
+        setFreshIds((prev) => new Set([...prev, ...fresh.map((o) => o.id)]));
+        if (fresh.length > 2) {
+          notify({ kind: 'order', title: `${fresh.length} new orders`, body: `${rs(fresh.reduce((t, o) => t + o.total, 0))} in total · tap to see them`, href: '/partner' });
+        } else {
+          fresh.forEach((o) => notify({
+            kind: 'order',
+            title: `New order #${o.id}`,
+            body: `${plural(o.items.reduce((t, i) => t + i.qty, 0), 'item')} · ${rs(o.total)} · ${whereText(o)}`,
+            href: '/partner',
+            actions: [{ label: 'Accept', primary: true, onClick: () => onStatusRef.current?.(o, 'accepted') }, { label: 'View', href: '/partner' }],
+          }));
+        }
+        setTab('orders');
       }
-      seen.current = new Set(res.orders.map((o) => o.id));
+      seen.current = new Set([...(seen.current || []), ...res.orders.map((o) => o.id)]);
+      // stop highlighting orders that have moved on
+      setFreshIds((prev) => {
+        const still = new Set([...prev].filter((id) => res.orders.some((o) => o.id === id && o.status === 'placed')));
+        return still.size === prev.size ? prev : still;
+      });
       setData(res);
       setError('');
     } catch (err) { setError(err.message); }
-  }, [toast]);
+  }, []);
   const refresh = useCallback(async () => { await load(); reloadCatalog(); }, [load, reloadCatalog]);
   useEffect(() => { load(); }, [load]);
-  usePolling(load, 15000);
+  usePolling(load, 10000, true, { whileHidden: true }); // keep checking in a background tab so the chime still plays
   const onStatus = useStatusChange(load);
+  onStatusRef.current = onStatus;
+  const onStore = useCallback((store) => { setData((d) => (d ? { ...d, store } : d)); reloadCatalog(); }, [reloadCatalog]);
 
-  if (!data) return error ? <EmptyState mood="sad" title="Could not load your store" text={error}><button type="button" className="btn btn-mango" onClick={load}>Try again</button></EmptyState> : <Loading text="Loading your store…" />;
+  if (!data) {
+    return error
+      ? <EmptyState mood="sad" title="Could not load your store" text={error}><button type="button" className="btn btn-mango" onClick={load}>Try again</button></EmptyState>
+      : <Loading text="Loading your store…" />;
+  }
 
   const s = data.store;
-  const active = data.orders.filter(isActive);
-  const past = data.orders.filter((o) => !isActive(o));
-  const today = new Date().toDateString();
-  const todayDone = past.filter((o) => ['delivered', 'collected'].includes(o.status) && new Date(o.createdAt).toDateString() === today);
-  const toggleOpen = async (open) => {
-    try { await api('/partner/store', { method: 'PATCH', body: { isOpen: open } }); toast(open ? 'Your store is open for orders' : 'Your store is closed', { icon: open ? 'bi-door-open' : 'bi-door-closed' }); refresh(); } catch (e) { toastError(e); }
+  const activeCount = data.orders.filter(isActive).length;
+  const newCount = data.orders.filter((o) => o.status === 'placed').length;
+  const unanswered = data.orders.filter((o) => o.rating && o.review && !o.reviewReply).length;
+  const counts = { orders: activeCount, menu: data.products.length, reviews: unanswered || undefined };
+
+  const onTabKey = (e) => {
+    const i = TABS.findIndex(([k]) => k === tab);
+    let j = null;
+    if (e.key === 'ArrowRight') j = (i + 1) % TABS.length;
+    if (e.key === 'ArrowLeft') j = (i - 1 + TABS.length) % TABS.length;
+    if (e.key === 'Home') j = 0;
+    if (e.key === 'End') j = TABS.length - 1;
+    if (j === null) return;
+    e.preventDefault();
+    setTab(TABS[j][0]);
+    document.getElementById(`ptab-${TABS[j][0]}`)?.focus();
   };
-  const tabs = [['orders', 'Orders', active.length], ['menu', 'Menu', data.products.length], ['history', 'History'], ['settings', 'Store settings']];
 
   return (
-    <>
-      <div className="page-head">
-        <div><h1 id="partnerTitle">{s.name}</h1><p className="page-sub">Store dashboard · new orders appear automatically</p></div>
-        <div className="d-flex align-items-center gap-3">
-          <div className="form-check form-switch m-0"><input className="form-check-input" type="checkbox" role="switch" id="storeOpen" checked={s.isOpen} onChange={(e) => toggleOpen(e.target.checked)} /><label className="form-check-label fw-semibold" htmlFor="storeOpen">{s.isOpen ? 'Open for orders' : 'Closed'}</label></div>
-          {s.status === 'active' && <Link className="btn btn-sm btn-outline-dark" to={`/store/${s.id}`}>View store page</Link>}
-        </div>
+    <div className="portal">
+      <TopBar store={s} onStore={onStore} />
+      {s.status === 'pending' && <PendingNotice store={s} products={data.products} />}
+      {s.status === 'suspended' && <p className="min-warn"><i className="bi bi-exclamation-octagon" aria-hidden="true" /><span>Your store is suspended and hidden from customers. Please contact Mangao support.</span></p>}
+      {error && <p className="min-warn" role="status"><i className="bi bi-wifi-off" aria-hidden="true" /><span>Connection problem: {error} We'll keep trying.</span></p>}
+
+      <div className="portal-tabs" role="tablist" aria-label="Store sections" onKeyDown={onTabKey}>
+        {TABS.map(([k, label, icon]) => (
+          <button key={k} id={`ptab-${k}`} type="button" role="tab" className="portal-tab" aria-selected={tab === k} aria-controls="ppanel" tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>
+            <i className={`bi ${icon}`} aria-hidden="true" /> {label}
+            {counts[k] !== undefined && <span className={`seg-count ${k === 'orders' && newCount ? 'hot' : ''}`}>{counts[k]}</span>}
+          </button>
+        ))}
       </div>
-      {s.status === 'pending' && <p className="min-warn"><i className="bi bi-hourglass-split" aria-hidden="true" /><span>Your store is waiting for approval by the Mangao team. Add your menu now so you are ready when it goes live.</span></p>}
-      {s.status === 'suspended' && <p className="min-warn"><i className="bi bi-exclamation-octagon" aria-hidden="true" /><span>Your store is suspended and hidden from customers. Contact support.</span></p>}
-      <div className="stat-row">
-        <div className="stat"><strong>{active.length}</strong><span>Active orders</span></div>
-        <div className="stat"><strong>{todayDone.length}</strong><span>Completed today</span></div>
-        <div className="stat"><strong>{rs(todayDone.reduce((t, o) => t + o.subtotal, 0))}</strong><span>Sales today</span></div>
+      <div role="tabpanel" id="ppanel" aria-labelledby={`ptab-${tab}`} tabIndex={-1}>
+        {tab === 'orders' && <OrdersBoard orders={data.orders} onStatus={onStatus} refresh={load} freshIds={freshIds} />}
+        {tab === 'menu' && <MenuPanel products={data.products} refresh={refresh} />}
+        {tab === 'store' && <StorePanel key={s.id} store={s} onStore={onStore} />}
+        {tab === 'reviews' && <ReviewsPanel store={s} orders={data.orders} refresh={load} />}
+        {tab === 'sales' && <SalesPanel />}
       </div>
-      <div className="seg-tabs" role="tablist" aria-label="Dashboard sections">
-        {tabs.map(([k, l, n]) => <button key={k} type="button" role="tab" className="seg-tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}{n !== undefined && <span className="seg-count">{n}</span>}</button>)}
-      </div>
-      <div role="tabpanel">
-        {tab === 'orders' && (active.length ? <div className="dash-grid">{active.map((o) => <DashOrderCard key={o.id} order={o} onStatus={onStatus} />)}</div>
-          : <EmptyState title="No active orders" text="New orders will show up here automatically. Keep this page open." />)}
-        {tab === 'history' && (past.length ? <div className="dash-grid">{past.slice(0, 50).map((o) => <DashOrderCard key={o.id} order={o} onStatus={onStatus} />)}</div>
-          : <EmptyState title="No past orders yet" text="Completed and cancelled orders appear here." />)}
-        {tab === 'menu' && <MenuPanel data={data} refresh={refresh} />}
-        {tab === 'settings' && <SettingsPanel store={s} refresh={refresh} />}
-      </div>
-    </>
+    </div>
   );
 }
 
@@ -227,6 +215,8 @@ export default function Partner() {
         </div>
       ) : user.role === 'admin' ? (
         <EmptyState title="You are an admin" text="Admins manage every store from the admin panel."><Link className="btn btn-mango" to="/admin">Open admin panel</Link></EmptyState>
+      ) : user.role === 'rider' ? (
+        <EmptyState title="This is a rider account" text="Riders see their delivery jobs on the rider page."><Link className="btn btn-mango" to="/rider">Open rider page</Link></EmptyState>
       ) : user.role === 'partner' ? <Dashboard /> : <ApplyForm />}
     </section>
   );

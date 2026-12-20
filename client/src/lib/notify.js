@@ -1,0 +1,245 @@
+// Mangao notifications: a signature chime made with the Web Audio API (no audio files),
+// WhatsApp-Web-style popups (shown by <NotificationHost />), browser notifications when the tab
+// is hidden, a flashing tab title and a vibration on phones.
+//
+//   notify({ kind: 'order' | 'status' | 'message' | 'assign', title, body, icon?, href?, actions? })
+//   playSound(kind)            primeAudio()            requestBrowserPermission()
+//   getSoundSettings() / setSoundSettings({ on, volume }) / subscribeSound(fn)
+//   subscribeNotifications(fn) / getNotifications() / dismissNotification(id) / setNavigator(fn)
+
+const KEY = 'mangao.sound';
+const hasWindow = typeof window !== 'undefined';
+
+/* ---------------- sound settings ---------------- */
+function readSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && typeof s === 'object') {
+      return { on: s.on !== false, volume: Math.min(1, Math.max(0, Number.isFinite(Number(s.volume)) ? Number(s.volume) : 0.8)) };
+    }
+  } catch { /* private mode or bad JSON */ }
+  return { on: true, volume: 0.8 };
+}
+let sound = hasWindow ? readSettings() : { on: true, volume: 0.8 };
+const soundListeners = new Set();
+
+export const getSoundSettings = () => sound;
+export function setSoundSettings(patch) {
+  sound = { ...sound, ...patch };
+  try { localStorage.setItem(KEY, JSON.stringify(sound)); } catch { /* ignore */ }
+  if (master && ctx) master.gain.setTargetAtTime(sound.volume, ctx.currentTime, 0.02);
+  soundListeners.forEach((fn) => fn(sound));
+}
+export function subscribeSound(fn) { soundListeners.add(fn); return () => soundListeners.delete(fn); }
+
+/* ---------------- audio engine ---------------- */
+let ctx = null;
+let master = null; // volume
+let bus = null;    // dry signal + echo send
+
+function ensureCtx() {
+  if (!hasWindow) return null;
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { ctx = new AC(); } catch { return null; }
+    master = ctx.createGain();
+    master.gain.value = sound.volume;
+    const comp = ctx.createDynamicsCompressor(); // keeps the loud 'order' chime punchy without clipping
+    comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+    master.connect(comp); comp.connect(ctx.destination);
+    bus = ctx.createGain();
+    bus.connect(master);
+    // tiny echo: a short slap-back delay with a little feedback
+    const delay = ctx.createDelay(1);
+    delay.delayTime.value = 0.17;
+    const feedback = ctx.createGain(); feedback.gain.value = 0.26;
+    const wet = ctx.createGain(); wet.gain.value = 0.32;
+    const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 3800;
+    bus.connect(delay); delay.connect(tone); tone.connect(feedback); feedback.connect(delay); tone.connect(wet); wet.connect(master);
+  }
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  return ctx;
+}
+
+/** One marimba-like note: sine body + detuned shimmer + triangle and 4th-partial "wood" that dies fast. */
+function note(t, freq, { gain = 0.5, dur = 0.55, bright = 1 } = {}) {
+  const out = ctx.createGain();
+  out.gain.setValueAtTime(0.0001, t);
+  out.gain.exponentialRampToValueAtTime(gain, t + 0.006);
+  out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  out.connect(bus);
+  const partials = [
+    ['sine', 1, 1, 1],
+    ['sine', 1.0045, 0.35, 1],       // slight detune = shimmer
+    ['triangle', 2, 0.16 * bright, 0.5],
+    ['sine', 3.98, 0.24 * bright, 0.22], // marimba's bright 4th partial, very short
+  ];
+  partials.forEach(([type, mult, level, life]) => {
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq * mult, t);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(level, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.05, dur * life));
+    osc.connect(g); g.connect(out);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  });
+}
+
+/** Low soft "thump" (like a parcel landing) for rider jobs. */
+function thump(t, gain = 0.7) {
+  const osc = ctx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(150, t);
+  osc.frequency.exponentialRampToValueAtTime(48, t + 0.2);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+  osc.connect(g); g.connect(master);
+  osc.start(t); osc.stop(t + 0.32);
+}
+
+// The Mangao motif: E5 → G#5 → B5, landing with a soft high E6 sparkle (~0.9 s).
+const E5 = 659.25, GS5 = 830.61, B5 = 987.77, E6 = 1318.51;
+function motif(t, loud = 1) {
+  note(t, E5, { gain: 0.42 * loud, dur: 0.32 });
+  note(t + 0.12, GS5, { gain: 0.42 * loud, dur: 0.32 });
+  note(t + 0.24, B5, { gain: 0.5 * loud, dur: 0.66 });
+  note(t + 0.25, E6, { gain: 0.16 * loud, dur: 0.6, bright: 0.4 });
+  note(t + 0.24, E5 / 2, { gain: 0.14 * loud, dur: 0.6, bright: 0.2 }); // warm floor under the last note
+}
+
+const PLAYERS = {
+  order: (t) => { motif(t, 1.35); motif(t + 1.0, 1.35); },
+  status: (t) => { note(t, B5, { gain: 0.36, dur: 0.3 }); note(t + 0.13, E6, { gain: 0.4, dur: 0.55, bright: 0.7 }); },
+  message: (t) => { note(t, GS5 * 1.5, { gain: 0.2, dur: 0.22, bright: 0.4 }); note(t + 0.09, B5 * 1.5, { gain: 0.18, dur: 0.3, bright: 0.4 }); },
+  assign: (t) => { thump(t); motif(t + 0.08, 1.2); },
+};
+
+/** Plays a Mangao sound. Returns false when sound is off or audio is not available. */
+export function playSound(kind = 'status', { force = false } = {}) {
+  if (!sound.on && !force) return false;
+  const c = ensureCtx();
+  if (!c) return false;
+  const play = PLAYERS[kind] || PLAYERS.status;
+  const go = () => { try { play(c.currentTime + 0.03); } catch { /* ignore */ } };
+  if (c.state === 'running') go(); else c.resume().then(go).catch(() => {});
+  return true;
+}
+
+/** Creates/resumes the audio engine. Browsers only allow this after a tap or key press. */
+export function primeAudio() {
+  const c = ensureCtx();
+  if (!c) return;
+  try { // a silent blip unlocks audio on iOS Safari
+    const b = c.createBuffer(1, 1, 22050);
+    const s = c.createBufferSource();
+    s.buffer = b; s.connect(c.destination); s.start(0);
+  } catch { /* ignore */ }
+}
+
+if (hasWindow) {
+  const once = () => {
+    primeAudio();
+    window.removeEventListener('pointerdown', once, true);
+    window.removeEventListener('keydown', once, true);
+  };
+  window.addEventListener('pointerdown', once, true);
+  window.addEventListener('keydown', once, true);
+}
+
+/* ---------------- browser notifications ---------------- */
+export const browserPermission = () => (hasWindow && 'Notification' in window ? Notification.permission : 'unsupported');
+
+export async function requestBrowserPermission() {
+  if (!hasWindow || !('Notification' in window)) return 'unsupported';
+  if (Notification.permission !== 'default') return Notification.permission;
+  try { return await Notification.requestPermission(); } catch { return Notification.permission; }
+}
+
+/* ---------------- title flashing ---------------- */
+let unread = 0;
+let flashTimer = null;
+let baseTitle = '';
+let flashLabel = '';
+
+function stopFlash() {
+  if (!flashTimer) return;
+  clearInterval(flashTimer);
+  flashTimer = null;
+  unread = 0;
+  document.title = baseTitle;
+}
+function startFlash(label) {
+  unread += 1;
+  flashLabel = label;
+  if (flashTimer) return;
+  baseTitle = document.title;
+  let on = false;
+  const tick = () => {
+    on = !on;
+    document.title = on ? `(${unread}) ${flashLabel} · Mangao` : baseTitle;
+  };
+  tick();
+  flashTimer = setInterval(tick, 1100);
+}
+if (hasWindow) {
+  window.addEventListener('focus', stopFlash);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && document.hasFocus()) stopFlash(); });
+}
+
+/* ---------------- popup store (read by NotificationHost) ---------------- */
+let items = [];
+let nextId = 0;
+const listeners = new Set();
+const emit = () => listeners.forEach((fn) => fn(items));
+
+export const getNotifications = () => items;
+export function subscribeNotifications(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+export function dismissNotification(id) { items = items.filter((n) => n.id !== id); emit(); }
+export function clearNotifications() { items = []; emit(); }
+
+let navigator_ = null;
+/** NotificationHost registers react-router's navigate here so clicks open pages without a reload. */
+export function setNavigator(fn) { navigator_ = fn; }
+export function openHref(href) {
+  if (!href) return;
+  if (navigator_) navigator_(href); else if (hasWindow) window.location.assign(href);
+}
+
+const DEFAULT_ICON = { order: 'bi-bag-check-fill', status: 'bi-bicycle', message: 'bi-chat-dots-fill', assign: 'bi-scooter' };
+const MAX_KEEP = 6;
+
+/**
+ * Shows a Mangao notification.
+ * @param {{ kind?: 'order'|'status'|'message'|'assign', title: string, body?: string, icon?: string,
+ *           href?: string, actions?: { label: string, onClick?: Function, href?: string, primary?: boolean }[],
+ *           silent?: boolean }} n
+ * @returns {number} id of the popup
+ */
+export function notify({ kind = 'status', title, body = '', icon, href, actions = [], silent = false } = {}) {
+  if (!silent) playSound(kind);
+  const id = ++nextId;
+  const item = { id, kind, title: String(title || 'Mangao'), body: String(body || ''), icon: icon || DEFAULT_ICON[kind] || 'bi-bell-fill', href, actions, at: Date.now(), sticky: kind === 'order' };
+  items = [...items, item].slice(-MAX_KEEP);
+  emit();
+
+  if (!hasWindow) return id;
+  const away = document.hidden || !document.hasFocus();
+  if (away) startFlash(item.title);
+  if ((kind === 'order' || kind === 'assign') && navigator.vibrate) {
+    try { navigator.vibrate(kind === 'order' ? [220, 120, 220, 120, 420] : [300, 100, 300]); } catch { /* ignore */ }
+  }
+  if (away && browserPermission() === 'granted') {
+    try {
+      const n = new Notification(item.title, {
+        body: item.body, icon: '/mangi.svg', badge: '/mangi.svg', tag: `mangao-${kind}-${id}`,
+        requireInteraction: kind === 'order', silent: true, // we already played our own chime
+      });
+      n.onclick = () => { window.focus(); openHref(href); dismissNotification(id); n.close(); };
+    } catch { /* some mobile browsers only allow notifications from a service worker */ }
+  }
+  return id;
+}

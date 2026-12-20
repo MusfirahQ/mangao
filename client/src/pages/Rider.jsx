@@ -126,10 +126,13 @@ export default function Rider() {
           <dt>Customer</dt><dd>{o.contact.name}</dd>
           <dt>Phone</dt><dd>{o.contact.phone ? <a href={`tel:${o.contact.phone}`}>{o.contact.phone}</a> : '—'}</dd>
           <dt>Address</dt><dd>{o.address}</dd>
+          {o.landmark && <><dt>Landmark</dt><dd>{o.landmark}</dd></>}
           {o.riderNote && <><dt>Note</dt><dd>{o.riderNote}</dd></>}
           <dt>Collect</dt><dd>{o.payment === 'Cash' ? `${rs(o.total)} in cash` : 'Nothing (not cash)'}</dd>
         </dl>
-        <ul className="dash-items mt-2">{o.items.map((i) => <li key={i.productId}><strong>{i.qty}×</strong> {i.name}</li>)}</ul>
+        <ul className="dash-items mt-2">{o.items.map((i, n) => (
+          <li key={`${i.productId}-${n}`}><strong>{i.qty}×</strong> {i.name}{i.options?.length > 0 && <span className="dash-opts">{i.options.map((op) => op.name).join(', ')}</span>}</li>
+        ))}</ul>
         {active && <button type="button" className="btn btn-dark w-100 btn-lg mt-2" onClick={delivered}><i className="bi bi-check2-circle" /> Mark as delivered</button>}
       </section>
     </section>

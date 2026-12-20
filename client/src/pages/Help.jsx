@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { FAQ, SUPPORT_TYPES } from '../lib/data.js';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { SUPPORT_TYPES } from '../lib/data.js';
 import { fmtDate } from '../lib/format.js';
 import { api } from '../lib/api.js';
 import usePolling from '../lib/usePolling.js';
@@ -8,9 +8,21 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useOrders } from '../context/OrdersContext.jsx';
 import { useUI } from '../context/UIContext.jsx';
 import Mangi from '../components/Mangi.jsx';
+import { ChatPanel } from '../components/ChatWidget.jsx';
 import useTitle from '../lib/useTitle.js';
 
 const STARTERS = ['Where is my order?', 'I want to change my order', 'An item is missing', 'Promo code question'];
+
+const FAQ = [
+  ['How do I pay?', 'Cash on delivery only for now. Pay the rider in cash when your order arrives, or pay at the counter when you collect a pickup order. Keep some change ready if you can.'],
+  ['Where will my order be delivered?', 'To the map pin on your delivery address. Before you order, check that the pin is on your door or gate, and add a landmark so the rider can find you quickly.'],
+  ['How much is delivery?', 'Each place sets its own delivery fee and minimum order. You see the exact fee in your basket before you place the order. Pickup has no delivery fee and no minimum.'],
+  ['How do promo codes work?', 'Promo codes vary. Each code has its own discount, minimum order, dates and limits, which are shown when you apply it at checkout. If you cancel an order, a one-time code can usually be used again.'],
+  ['Can I order from more than one place?', 'Yes. Your basket groups items by place. Each place prepares and sends its part separately, so you get one order number per place.'],
+  ['Can I cancel an order?', 'Yes, until the store accepts it. Open the order and choose Cancel order. After that, message the Mangao team below and we will help.'],
+  ['How does live tracking work?', 'Once a rider picks up your order, you can see them move on the map on your tracking page, and call them if needed.'],
+  ['What are “Demo listing” stores?', 'Sample stores are labelled “Demo listing”. Some use well-known brand names as sample menus and are not affiliated with or endorsed by those brands. Orders to them are handled by the Mangao team.'],
+];
 
 function ReportForm({ tickets, setTickets }) {
   const [params] = useSearchParams();
@@ -109,7 +121,7 @@ function Chat({ messages, setMessages }) {
     } catch (err) { toastError(err); }
   };
   return (
-    <section className="panel chat-panel" aria-labelledby="chatTitle">
+    <section className="panel chat-panel" id="chat" aria-labelledby="chatTitle">
       <div className="chat-head">
         <span className="chat-avatar" aria-hidden="true"><Mangi /></span>
         <div><h2 className="panel-title mb-0" id="chatTitle">Message support</h2><small className="text-body-secondary">The Mangao team replies here</small></div>
@@ -149,15 +161,30 @@ export default function Help() {
   useEffect(() => { load(); }, [load]);
   usePolling(load, 8000, Boolean(user)); // see replies from the Mangao team
 
+  // "Chat with our team" from the assistant links to /help#chat
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== '#chat') return;
+    const t = setTimeout(() => {
+      document.getElementById('chat')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('chatInput')?.focus({ preventScroll: true });
+    }, 50);
+    return () => clearTimeout(t);
+  }, [hash]);
+
   return (
     <section className="container-xl page-pad" aria-labelledby="helpTitle">
       <div className="help-head">
         <div className="help-mangi" aria-hidden="true"><Mangi mood="help" /></div>
         <div>
           <h1 id="helpTitle">How can we help?</h1>
-          <p className="page-sub">Report a problem with an order, or message the Mangao team. We reply in this chat.</p>
+          <p className="page-sub">Ask the assistant, report a problem with an order, or message the Mangao team.</p>
         </div>
       </div>
+      <section className="panel help-assistant" aria-labelledby="assistTitle">
+        <h2 className="panel-title" id="assistTitle">Ask the assistant</h2>
+        <ChatPanel className="chat-assist-inline" />
+      </section>
       <div className="help-grid">
         <div>
           <section className="panel" aria-labelledby="reportTitle">

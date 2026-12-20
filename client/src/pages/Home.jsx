@@ -14,6 +14,7 @@ import { ProductCard } from '../components/ProductParts.jsx';
 import { VendorLogo, Loading, EmptyState } from '../components/Common.jsx';
 import useTitle from '../lib/useTitle.js';
 import { reorderInto } from '../lib/reorder.js';
+import { itemsSummary } from '../components/OrderBits.jsx';
 
 const sortV = (a, b) => Number(b.isOpen) - Number(a.isOpen) || Number(b.featured) - Number(a.featured) || b.rating - a.rating;
 
@@ -55,15 +56,20 @@ export default function Home() {
           <div className="hero-art" aria-hidden="true">
             <div className="hero-plate">
               <div className="hero-mangi"><Mangi mood="ride" /></div>
-              <div className="float-card fc-1"><span>🍕</span>Pizza Hut<small>30–40 min</small></div>
-              <div className="float-card fc-2"><span>🛒</span>Carrefour<small>30–45 min</small></div>
-              <div className="float-card fc-3"><span>🧴</span>D.Watson<small>25–35 min</small></div>
+              <div className="float-card fc-1"><span>🍕</span>Slice Sahab Pizza<small>30–40 min</small></div>
+              <div className="float-card fc-2"><span>🛒</span>Campus Daily Mart<small>30–45 min</small></div>
+              <div className="float-card fc-3"><span>🧴</span>Care Pharmacy<small>25–35 min</small></div>
             </div>
           </div>
         </div>
       </div>
 
       <div className="container-xl">
+        <Link to="/map" className="map-cta">
+          <span className="map-cta-icon" aria-hidden="true"><i className="bi bi-map" /></span>
+          <span className="map-cta-text"><strong>See all places on the map</strong><small>Every restaurant and shop across Lahore, nearest first.</small></span>
+          <i className="bi bi-chevron-right" aria-hidden="true" />
+        </Link>
         {status === 'loading' && <Loading text="Loading restaurants and shops…" />}
         {status === 'error' && (
           <EmptyState mood="sad" title="Could not load the stores" text="Check your connection and try again.">
@@ -95,7 +101,7 @@ export default function Home() {
                         <span className="logo-stack">{vendorById(o.storeId) && <VendorLogo vendor={vendorById(o.storeId)} />}</span>
                         <div><p className="order-title">{o.storeName}</p><span className="order-meta">{fmtDate(o.createdAt)}</span></div>
                       </div>
-                      <p className="order-items">{o.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}</p>
+                      <p className="order-items">{itemsSummary(o)}</p>
                       <div className="order-actions">
                         <span className="order-total">{rs(o.total)}</span>
                         <button type="button" className="btn btn-sm btn-dark" onClick={() => reorderInto(o, { cart, productById, vendorById, toast, openCart })}>
@@ -112,12 +118,10 @@ export default function Home() {
               <section className="promo-banner" aria-labelledby="promoTitle">
                 <div className="promo-mangi" aria-hidden="true"><Mangi mood="wave" /></div>
                 <div className="promo-copy">
-                  <h2 id="promoTitle">Rs. 150 off your first basket</h2>
-                  <p>Use code <strong>MANGO150</strong> at checkout. One use per account.</p>
+                  <h2 id="promoTitle">Got a promo code?</h2>
+                  <p>Add it in your basket or at checkout to see what it takes off. Codes change from time to time.</p>
                 </div>
-                <button type="button" className="btn btn-dark promo-copy-btn" onClick={async () => {
-                  try { await navigator.clipboard.writeText('MANGO150'); toast('Code MANGO150 copied', { icon: 'bi-clipboard-check' }); } catch { toast('Your code is MANGO150', { icon: 'bi-ticket-perforated' }); }
-                }}><i className="bi bi-clipboard me-1" aria-hidden="true" />Copy code</button>
+                <button type="button" className="btn btn-dark promo-copy-btn" onClick={openCart}><i className="bi bi-basket me-1" aria-hidden="true" />Open basket</button>
               </section>
             )}
 
@@ -145,7 +149,7 @@ export default function Home() {
 
         <section className="value-strip" aria-label="Why Mangao">
           <div className="value-item"><i className="bi bi-receipt-cutoff" aria-hidden="true" /><div><h3>Every rupee itemised</h3><p>Subtotal, delivery fee, tip and discounts shown separately before you pay.</p></div></div>
-          <div className="value-item"><i className="bi bi-basket3" aria-hidden="true" /><div><h3>One basket, many places</h3><p>Add a burger from NY212 and milk from Carrefour to the same checkout.</p></div></div>
+          <div className="value-item"><i className="bi bi-basket3" aria-hidden="true" /><div><h3>One basket, many places</h3><p>Add a burger from one place and milk from a shop to the same checkout.</p></div></div>
           <div className="value-item"><i className="bi bi-geo-alt" aria-hidden="true" /><div><h3>Live rider tracking</h3><p>Watch your rider move on a real map once your order is on the way.</p></div></div>
         </section>
       </div>

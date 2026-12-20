@@ -14,8 +14,9 @@ export const PHONE_RE = /^(?:\+92|0)3\d{9}$/;
 export const normPhone = (v) => String(v || '').replace(/[\s-]/g, '');
 export const str = (v, max = 500) => String(v ?? '').trim().slice(0, max);
 
-export const AREAS = ['Johar Town', 'DHA', 'Gulberg', 'Model Town', 'Bahria Town', 'Wapda Town', 'Township', 'Garden Town', 'Cantt', 'Iqbal Town'];
-export const PAYMENTS = ['Cash', 'Card (demo)', 'Wallet (demo)'];
+export { AREAS } from './geo.js';
+// Only cash on delivery / at pickup until an online payment provider (JazzCash, Easypaisa, cards) is connected.
+export const PAYMENTS = ['Cash'];
 export const TIPS = [0, 50, 100, 150];
 export const FLOW = {
   delivery: ['placed', 'accepted', 'preparing', 'on_the_way', 'delivered'],

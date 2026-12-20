@@ -1,34 +1,38 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AREAS } from '../lib/data.js';
-import { rs, PHONE_RE, normPhone } from '../lib/format.js';
+import { AREAS, AREA_COORDS, COMSATS_LAHORE } from '../lib/data.js';
+import { rs, PHONE_RE, normPhone, addrText } from '../lib/format.js';
 import { api } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useOrders } from '../context/OrdersContext.jsx';
 import { useUI } from '../context/UIContext.jsx';
 import { addrIcon } from '../components/Overlays.jsx';
+import MapPicker from '../components/MapPicker.jsx';
 import useTitle from '../lib/useTitle.js';
+
+const BLANK = { label: 'Home', area: '', line: '', landmark: '', pin: null };
 
 function AddressPanel() {
   const { addresses, reloadAddresses } = useAuth();
   const { toast, toastError, confirm } = useUI();
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ label: 'Home', area: '', line: '' });
+  const [f, setF] = useState(BLANK);
   const [err, setErr] = useState({});
   const [busy, setBusy] = useState(false);
 
   const save = async (e) => {
     e.preventDefault();
     const x = {};
-    if (!f.area) x.area = 'Choose an area.';
     if (f.line.trim().length < 6) x.line = 'Enter a street address with house number and street.';
+    if (f.landmark.trim().length > 80) x.landmark = 'Keep the landmark under 80 characters.';
+    if (!f.pin) x.pin = 'Drop a pin on the map to show exactly where this address is.';
     setErr(x);
     if (Object.keys(x).length) return;
     setBusy(true);
     try {
-      await api('/me/addresses', { method: 'POST', body: f });
+      await api('/me/addresses', { method: 'POST', body: { label: f.label, line: f.line.trim(), area: f.area, landmark: f.landmark.trim(), pin: f.pin } });
       await reloadAddresses();
-      setF({ label: 'Home', area: '', line: '' });
+      setF(BLANK);
       setOpen(false);
       toast('Address saved', { icon: 'bi-geo-alt-fill' });
     } catch (e2) { toastError(e2); } finally { setBusy(false); }
@@ -37,7 +41,7 @@ function AddressPanel() {
     try { await api(`/me/addresses/${a.id}/default`, { method: 'POST' }); await reloadAddresses(); toast(`${a.label} is now your default address`); } catch (e) { toastError(e); }
   };
   const remove = async (a) => {
-    if (!(await confirm({ title: `Delete ${a.label} address?`, text: `${a.line}, ${a.area}`, confirmLabel: 'Delete' }))) return;
+    if (!(await confirm({ title: `Delete ${a.label} address?`, text: addrText(a), confirmLabel: 'Delete' }))) return;
     try { await api(`/me/addresses/${a.id}`, { method: 'DELETE' }); await reloadAddresses(); toast('Address deleted', { icon: 'bi-trash3' }); } catch (e) { toastError(e); }
   };
 
@@ -55,16 +59,30 @@ function AddressPanel() {
               <select id="adLabel" className="form-select" value={f.label} onChange={(e) => setF({ ...f, label: e.target.value })}>{['Home', 'Work', 'University', 'Other'].map((l) => <option key={l}>{l}</option>)}</select>
             </div>
             <div className="col-sm-8">
-              <label htmlFor="adArea" className="form-label">Area <span className="req">required</span></label>
-              <select id="adArea" className={`form-select ${err.area ? 'is-invalid' : ''}`} value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })}>
+              <label htmlFor="adArea" className="form-label">Area <span className="opt">optional</span></label>
+              <select id="adArea" className="form-select" value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })}>
                 <option value="">Choose an area</option>{AREAS.map((a) => <option key={a}>{a}</option>)}
               </select>
-              <div className="invalid-feedback">{err.area}</div>
+            </div>
+            <div className="col-sm-7">
+              <label htmlFor="adLine" className="form-label">Street address <span className="req">required</span></label>
+              <input id="adLine" className={`form-control ${err.line ? 'is-invalid' : ''}`} maxLength={120} placeholder="House no., street, block" autoComplete="street-address"
+                aria-invalid={Boolean(err.line)} aria-describedby="adLineErr" value={f.line} onChange={(e) => setF({ ...f, line: e.target.value })} />
+              <div className="invalid-feedback" id="adLineErr">{err.line}</div>
+            </div>
+            <div className="col-sm-5">
+              <label htmlFor="adLandmark" className="form-label">Landmark <span className="opt">optional</span></label>
+              <input id="adLandmark" className={`form-control ${err.landmark ? 'is-invalid' : ''}`} maxLength={80} placeholder="e.g. near Hafeez Centre"
+                aria-invalid={Boolean(err.landmark)} aria-describedby="adLandmarkErr" value={f.landmark} onChange={(e) => setF({ ...f, landmark: e.target.value })} />
+              <div className="invalid-feedback" id="adLandmarkErr">{err.landmark}</div>
             </div>
             <div className="col-12">
-              <label htmlFor="adLine" className="form-label">Street address <span className="req">required</span></label>
-              <input id="adLine" className={`form-control ${err.line ? 'is-invalid' : ''}`} maxLength={120} placeholder="House no., street, block" value={f.line} onChange={(e) => setF({ ...f, line: e.target.value })} />
-              <div className="invalid-feedback">{err.line}</div>
+              <span className="form-label d-block" id="adPinLabel">Exact spot on the map <span className="req">required</span></span>
+              <div className={`pin-field ${err.pin ? 'is-invalid' : ''}`} role="group" aria-labelledby="adPinLabel" aria-describedby="adPinErr">
+                <MapPicker value={f.pin} center={AREA_COORDS[f.area] || COMSATS_LAHORE} height={260} label="Address location map"
+                  onChange={(pin) => { setF((x) => ({ ...x, pin })); setErr((x) => ({ ...x, pin: undefined })); }} />
+              </div>
+              <div className="invalid-feedback" id="adPinErr" style={err.pin ? { display: 'block' } : undefined}>{err.pin}</div>
             </div>
           </div>
           <div className="mt-2 d-flex gap-2">
@@ -77,7 +95,7 @@ function AddressPanel() {
         {addresses.length ? addresses.map((a) => (
           <li key={a.id}>
             <i className={`bi ${addrIcon(a.label)}`} aria-hidden="true" />
-            <div className="addr-text"><div className="addr-label">{a.label}{a.isDefault && <span className="default-tag">Default</span>}</div><div className="addr-line">{a.line}, {a.area}, Lahore</div></div>
+            <div className="addr-text"><div className="addr-label">{a.label}{a.isDefault && <span className="default-tag">Default</span>}</div><div className="addr-line">{addrText(a)}, Lahore{!Number.isFinite(a.lat) && <span className="no-pin-tag"> · No map pin yet</span>}</div></div>
             <div className="d-flex gap-1 flex-wrap justify-content-end">
               {!a.isDefault && <button type="button" className="btn btn-sm btn-outline-dark" onClick={() => makeDefault(a)}>Make default</button>}
               <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Delete ${a.label} address`} onClick={() => remove(a)}><i className="bi bi-trash3" aria-hidden="true" /></button>

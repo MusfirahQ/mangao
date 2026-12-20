@@ -9,6 +9,8 @@ import { useOrders } from '../context/OrdersContext.jsx';
 import Mangi from './Mangi.jsx';
 import { CartDrawer } from './Basket.jsx';
 import { ProductModal, ConfirmDialog, AddressModal, Toasts } from './Overlays.jsx';
+import NotificationHost from './NotificationHost.jsx';
+import ChatWidget from './ChatWidget.jsx';
 
 function ModeToggle() {
   const { mode, setMode } = useCart();
@@ -72,7 +74,9 @@ function AccountMenu() {
             {item('/orders', 'bi-receipt', 'Orders')}
             {item('/favourites', 'bi-heart', 'Favourites')}
             {user.role === 'partner' && item('/partner', 'bi-shop', 'My store')}
+            {user.role === 'rider' && item('/rider', 'bi-bicycle', 'Rider dashboard')}
             {user.role === 'admin' && item('/admin', 'bi-speedometer2', 'Admin panel')}
+            {item('/map', 'bi-map', 'Map of places')}
             {item('/settings', 'bi-gear', 'Settings')}
             {item('/help', 'bi-life-preserver', 'Help & support')}
             <li><hr className="dropdown-divider" /></li>
@@ -83,6 +87,7 @@ function AccountMenu() {
           <>
             {item('/login', 'bi-box-arrow-in-right', 'Log in or sign up')}
             {item('/partner', 'bi-shop', 'Sell on Mangao')}
+            {item('/map', 'bi-map', 'Map of places')}
             {item('/settings', 'bi-gear', 'Settings')}
             {item('/help', 'bi-life-preserver', 'Help & support')}
           </>
@@ -94,7 +99,7 @@ function AccountMenu() {
 
 function Header() {
   const cart = useCart();
-  const { addresses } = useAuth();
+  const { user, addresses } = useAuth();
   const { openCart, setAddressOpen } = useUI();
   const { orders } = useOrders();
   const [bump, setBump] = useState(false);
@@ -124,9 +129,11 @@ function Header() {
         <nav className="header-nav" aria-label="Main">
           <NavLink to="/restaurants" className={({ isActive: a }) => `nav-link-item ${a ? 'active' : ''}`}>Restaurants</NavLink>
           <NavLink to="/shops" className={({ isActive: a }) => `nav-link-item ${a ? 'active' : ''}`}>Shops</NavLink>
+          <NavLink to="/map" className={({ isActive: a }) => `nav-link-item ${a ? 'active' : ''}`}>Map</NavLink>
           <NavLink to="/orders" className={({ isActive: a }) => `nav-link-item ${a ? 'active' : ''}`}>
             Orders{orders.some(isActive) && <span className="dot-badge" />}
           </NavLink>
+          {user?.role === 'rider' && <NavLink to="/rider" className={({ isActive: a }) => `nav-link-item ${a ? 'active' : ''}`}>Rider</NavLink>}
         </nav>
         <div className="header-actions">
           <Link to="/favourites" className="icon-btn d-none d-md-inline-flex" aria-label="Favourites"><i className="bi bi-heart" aria-hidden="true" /></Link>
@@ -150,6 +157,7 @@ function Footer() {
         <div>
           <Link to="/" className="brand brand-footer" aria-label="Mangao home"><span className="brand-mark"><Mangi /></span><span className="brand-name">Mangao</span></Link>
           <p className="footer-desc">Food, groceries and everyday essentials in one basket. Order it. Get it.</p>
+          <p className="footer-desc mb-0"><i className="bi bi-cash-coin me-1" aria-hidden="true" />Cash on delivery across Lahore.</p>
         </div>
         <nav aria-label="Footer: browse">
           <h2 className="footer-h">Browse</h2>
@@ -159,6 +167,7 @@ function Footer() {
             <li><Link to="/browse?cat=essentials">Everyday Essentials</Link></li>
             <li><Link to="/restaurants">Restaurants</Link></li>
             <li><Link to="/shops">Shops</Link></li>
+            <li><Link to="/map">Map of places</Link></li>
           </ul>
         </nav>
         <nav aria-label="Footer: account">
@@ -174,11 +183,11 @@ function Footer() {
         </nav>
         <div className="footer-disclaimer">
           <h2 className="footer-h">About Mangao</h2>
-          <p>Order food, groceries and essentials from places across Lahore. Stores marked “Demo listing” use well-known brand names as sample menus and are not affiliated with or endorsed by those brands.</p>
+          <p>Order food, groceries and essentials from places across Lahore and pay cash on delivery. Stores marked “Demo listing” are sample stores; some use well-known brand names as sample menus and are not affiliated with or endorsed by those brands.</p>
           <p className="mb-0"><Link to="/partner">Sell on Mangao: partner with us</Link></p>
         </div>
       </div>
-      <div className="container-xl footer-base">© 2026 Mangao · MongoDB, Express, React, Node.js</div>
+      <div className="container-xl footer-base">© 2026 Mangao · Lahore, Pakistan · Cash on delivery</div>
     </footer>
   );
 }
@@ -206,7 +215,7 @@ function BottomNav() {
         {tab('/', 'bi-house-door', 'Home')}
         {tab('/browse', 'bi-search', 'Search')}
         {tab('/orders', 'bi-receipt', 'Orders')}
-        {tab('/favourites', 'bi-heart', 'Saved')}
+        {user?.role === 'rider' ? tab('/rider', 'bi-bicycle', 'Rider') : tab('/favourites', 'bi-heart', 'Saved')}
         {tab(user ? '/account' : '/login', 'bi-person', user ? 'Account' : 'Log in')}
       </nav>
     </>
@@ -216,6 +225,14 @@ function BottomNav() {
 export default function Layout() {
   const location = useLocation();
   const { closeCart, closeProduct } = useUI();
+  const { user, clearLocal } = useAuth();
+  // the server said the session ended (logged out elsewhere, account disabled): show the app as logged out
+  useEffect(() => {
+    if (!user) return undefined;
+    const onEnded = () => clearLocal();
+    window.addEventListener('mangao:session-ended', onEnded);
+    return () => window.removeEventListener('mangao:session-ended', onEnded);
+  }, [user, clearLocal]);
   // close overlays and scroll to top when the page changes
   useEffect(() => { closeCart(); closeProduct(); window.scrollTo(0, 0); }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -230,6 +247,8 @@ export default function Layout() {
       <AddressModal />
       <ConfirmDialog />
       <Toasts />
+      <NotificationHost />
+      <ChatWidget />
     </>
   );
 }
