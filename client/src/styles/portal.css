@@ -221,3 +221,17 @@ html[data-theme="dark"] .ip-busy { background: rgba(0, 0, 0, .5); }
 
 @media print { .nh-stack { display: none !important; } }
 .job-map { margin: 4px 0 10px; } .job-map .track-map-wrap { margin-top: 10px; } .job-map .track-map { height: 260px; }
+
+/* order-stage popups: coloured edge + progress bar */
+.nh-card[class*="nh-stage-"] { border-left-width: 5px; }
+.nh-stage-accepted { border-left-color: #2F6FD6 !important; }
+.nh-stage-preparing { border-left-color: #E07A1F !important; }
+.nh-stage-ready { border-left-color: #8A4FD8 !important; }
+.nh-stage-on_the_way { border-left-color: #1F8A70 !important; }
+.nh-stage-delivered { border-left-color: #2E9D5B !important; }
+.nh-stage-cancelled { border-left-color: #B3261E !important; }
+.nh-stage { margin-top: 8px; }
+.nh-stage-bar { display: flex; gap: 4px; }
+.nh-stage-seg { flex: 1; height: 5px; border-radius: 3px; background: var(--line); transition: background .3s; }
+.nh-stage-text { display: block; margin-top: 4px; font-size: .74rem; color: var(--text-2); font-weight: 600; }
+.nh-stage-cancelled .nh-stage-seg.done { opacity: .45; }

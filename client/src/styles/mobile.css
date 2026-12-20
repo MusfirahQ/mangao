@@ -44,8 +44,18 @@ fieldset.panel > legend.panel-title + * { clear: both; }
   .p-vendor { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .p-vendor .p-cat { display: none; }
   .p-name { margin: 2px 0 4px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .p-price { font-size: 1rem; }
-  .p-price .p-opts { display: block; font-size: .72rem; font-weight: 500; line-height: 1.1; }
+  /* price never breaks between "Rs." and the number; the + button sits beside it */
+  .product-card .p-foot { flex-wrap: wrap; gap: 6px; align-items: flex-end; }
+  .p-price { font-size: 1rem; white-space: nowrap; min-width: 0; }
+  .p-price .p-opts { display: block; font-size: .72rem; font-weight: 500; line-height: 1.1; white-space: nowrap; }
+  .product-card .add-btn { width: 38px; height: 38px; min-width: 38px; flex-shrink: 0; }
+  /* once something is in the basket the - 2 + counter gets its own full-width row inside the card */
+  .product-card .p-foot:has(.stepper) .p-action { flex-basis: 100%; }
+  .product-card .p-foot .stepper { width: 100%; height: 36px; justify-content: space-between; }
+  .product-card .p-foot .stepper button { width: 34px; height: 32px; }
+  /* only one badge on small cards, so it never hides under the heart */
+  .product-card .badge-row { right: 52px; overflow: hidden; }
+  .product-card .badge-row .p-badge + .p-badge { display: none; }
   .product-card .fav-btn { width: 34px; height: 34px; }
   .badge-row .p-badge { font-size: .7rem; padding: 3px 9px; }
 

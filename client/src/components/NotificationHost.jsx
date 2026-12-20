@@ -13,6 +13,32 @@ const AVATAR = {
   status: { bg: '#347A54', fg: '#fff' },
   message: { bg: '#202124', fg: '#fff' },
 };
+// order stages: each has its own colour, so the popup is recognisable at a glance
+const STAGE_TONE = {
+  placed: { bg: '#F5A900', fg: '#202124' },
+  accepted: { bg: '#2F6FD6', fg: '#fff' },
+  preparing: { bg: '#E07A1F', fg: '#fff' },
+  ready: { bg: '#8A4FD8', fg: '#fff' },
+  on_the_way: { bg: '#1F8A70', fg: '#fff' },
+  delivered: { bg: '#2E9D5B', fg: '#fff' },
+  cancelled: { bg: '#B3261E', fg: '#fff' },
+};
+
+/** "Placed → Accepted → Preparing → On the way → Delivered" with the current step lit. */
+function StageBar({ stage }) {
+  if (!stage?.steps?.length || stage.at < 0) return null;
+  const tone = STAGE_TONE[stage.tone] || STAGE_TONE.accepted;
+  return (
+    <div className="nh-stage" role="img" aria-label={`Step ${stage.at + 1} of ${stage.steps.length}: ${stage.steps[stage.at]}`}>
+      <div className="nh-stage-bar">
+        {stage.steps.map((label, i) => (
+          <span key={label} className={`nh-stage-seg ${i <= stage.at ? 'done' : ''}`} style={i <= stage.at ? { background: tone.bg } : undefined} />
+        ))}
+      </div>
+      <span className="nh-stage-text">Step {stage.at + 1} of {stage.steps.length} · {stage.steps[stage.at]}</span>
+    </div>
+  );
+}
 
 function Card({ n }) {
   const [leaving, setLeaving] = useState(false);
@@ -26,9 +52,9 @@ function Card({ n }) {
     return () => clearTimeout(t);
   }, [n.id, n.sticky]); // eslint-disable-line react-hooks/exhaustive-deps
   const open = () => { if (n.href) { openHref(n.href); close(); } };
-  const a = AVATAR[n.kind] || AVATAR.message;
+  const a = (n.stage && STAGE_TONE[n.stage.tone]) || AVATAR[n.kind] || AVATAR.message;
   return (
-    <div className={`nh-card nh-${n.kind} ${leaving ? 'leaving' : ''} ${n.href ? 'clickable' : ''}`} onClick={open}>
+    <div className={`nh-card nh-${n.kind} ${n.stage ? `nh-stage-${n.stage.tone}` : ''} ${leaving ? 'leaving' : ''} ${n.href ? 'clickable' : ''}`} onClick={open}>
       <span className="nh-avatar" style={{ background: a.bg, color: a.fg }} aria-hidden="true"><i className={`bi ${n.icon}`} /></span>
       <div className="nh-main">
         <div className="nh-head">
@@ -38,6 +64,7 @@ function Card({ n }) {
           <span className="nh-time">now</span>
         </div>
         {n.body && <p className="nh-body">{n.body}</p>}
+        <StageBar stage={n.stage} />
         {n.actions?.length > 0 && (
           <div className="nh-actions">
             {n.actions.map((act) => (

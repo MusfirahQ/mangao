@@ -108,6 +108,13 @@ const TABS = [
   ['sales', 'Sales', 'bi-graph-up'],
 ];
 
+// Alerts the shop gets when someone else moves one of its orders on.
+const PARTNER_STAGE_ALERTS = {
+  cancelled: { title: 'Order cancelled', tone: 'cancelled', icon: 'bi-x-circle-fill', body: (o) => `${o.contact?.name || 'The customer'}'s order was cancelled. Stop preparing it.` },
+  on_the_way: { title: 'Rider picked up', tone: 'on_the_way', icon: 'bi-bicycle', body: (o) => `${o.rider?.name || 'The rider'} is taking it to ${o.contact?.name || 'the customer'}.` },
+  delivered: { title: 'Delivered', tone: 'delivered', icon: 'bi-house-heart-fill', body: (o) => `Delivered to ${o.contact?.name || 'the customer'} · ${rs(o.total)}` },
+};
+
 function Dashboard() {
   const { reload: reloadCatalog } = useCatalog();
   const [data, setData] = useState(null);
@@ -115,6 +122,8 @@ function Dashboard() {
   const [tab, setTab] = useState('orders');
   const [freshIds, setFreshIds] = useState(() => new Set());
   const seen = useRef(null); // every order id seen so far (null until the first load)
+  const statuses = useRef(new Map()); // order id → last status we saw
+  const ownChanges = useRef(new Set()); // "id:status" changes made from this screen (no alert for those)
   const onStatusRef = useRef(null);
 
   const load = useCallback(async () => {
@@ -136,6 +145,17 @@ function Dashboard() {
         }
         setTab('orders');
       }
+      // stage alerts for changes made by someone else: the customer cancelled, the rider picked up or delivered
+      if (seen.current) {
+        res.orders.forEach((o) => {
+          const was = statuses.current.get(o.id);
+          if (!was || was === o.status) return;
+          if (ownChanges.current.delete(`${o.id}:${o.status}`)) return;
+          const alert = PARTNER_STAGE_ALERTS[o.status];
+          if (alert) notify({ kind: 'status', sound: `stage-${o.status}`, title: `${alert.title} · #${o.id}`, body: alert.body(o), icon: alert.icon, stage: { steps: [], at: -1, tone: alert.tone }, href: '/partner' });
+        });
+      }
+      statuses.current = new Map(res.orders.map((o) => [o.id, o.status]));
       seen.current = new Set([...(seen.current || []), ...res.orders.map((o) => o.id)]);
       // stop highlighting orders that have moved on
       setFreshIds((prev) => {
@@ -149,7 +169,8 @@ function Dashboard() {
   const refresh = useCallback(async () => { await load(); reloadCatalog(); }, [load, reloadCatalog]);
   useEffect(() => { load(); }, [load]);
   usePolling(load, 10000, true, { whileHidden: true }); // keep checking in a background tab so the chime still plays
-  const onStatus = useStatusChange(load);
+  const changeStatus = useStatusChange(load);
+  const onStatus = useCallback((o, status, opts) => { ownChanges.current.add(`${o.id}:${status}`); return changeStatus(o, status, opts); }, [changeStatus]);
   onStatusRef.current = onStatus;
   const onStore = useCallback((store) => { setData((d) => (d ? { ...d, store } : d)); reloadCatalog(); }, [reloadCatalog]);
 

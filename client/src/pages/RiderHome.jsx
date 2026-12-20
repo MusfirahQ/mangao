@@ -153,6 +153,7 @@ export default function RiderHome() {
   const [vehicle, setVehicle] = useState('');
   const [savingOnline, setSavingOnline] = useState(false);
   const known = useRef(null);
+  const statuses = useRef(new Map()); // job id → last status we saw
   const isRider = user?.role === 'rider';
 
   const load = useCallback(async () => {
@@ -165,6 +166,22 @@ export default function RiderHome() {
         body: `${o.storeName} → ${o.contact?.name || 'customer'} · ${o.payment === 'Cash' ? `collect ${rs(o.total)}` : 'already paid'}`,
         href: '/rider',
       }));
+      if (known.current) {
+        // the store started cooking one of my jobs: time to head over
+        res.active.forEach((o) => {
+          const was = statuses.current.get(o.id);
+          if (was && was !== o.status && o.status === 'preparing') {
+            notify({ kind: 'status', sound: 'stage-preparing', title: `Being prepared · #${o.id}`, body: `${o.storeName} is preparing it. Head to the store for pickup.`, icon: 'bi-fire', stage: { steps: [], at: -1, tone: 'preparing' }, href: '/rider' });
+          }
+        });
+        // a job I was carrying or about to collect was cancelled
+        res.recent.forEach((o) => {
+          if (statuses.current.has(o.id) && ['cancelled', 'rejected'].includes(o.status) && !['cancelled', 'rejected'].includes(statuses.current.get(o.id))) {
+            notify({ kind: 'status', sound: 'stage-cancelled', title: `Job cancelled · #${o.id}`, body: `${o.storeName} → ${o.contact?.name || 'customer'} was cancelled. You don't need to deliver it.`, icon: 'bi-x-circle-fill', stage: { steps: [], at: -1, tone: 'cancelled' }, href: '/rider' });
+          }
+        });
+      }
+      statuses.current = new Map([...res.active, ...res.recent].map((o) => [o.id, o.status]));
       known.current = new Set([...(known.current || []), ...res.active.map((o) => o.id)]);
       setData(res);
       setVehicle((v) => v || res.rider.vehicle || '');

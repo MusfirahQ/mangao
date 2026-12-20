@@ -125,7 +125,24 @@ const PLAYERS = {
     note(t + 0.33, E6 * 2, { gain: 0.12, dur: 0.8, bright: 0.2 });
     note(t + 0.33, E5, { gain: 0.16, dur: 0.9, bright: 0.2 });
   },
+  // ---- one sound per order stage (all built from the Mangao chord, so they belong together,
+  // but each is clearly different: you can tell what happened without looking) ----
+  // accepted: a firm "got it" — two notes up
+  'stage-accepted': (t) => { note(t, E5, { gain: 0.36, dur: 0.26 }); note(t + 0.14, B5, { gain: 0.42, dur: 0.5, bright: 0.7 }); },
+  // preparing: three soft quick ticks, like a pan on the stove
+  'stage-preparing': (t) => { [0, 0.11, 0.22].forEach((d, i) => note(t + d, GS5, { gain: 0.2 + i * 0.05, dur: 0.16, bright: 1.2 })); note(t + 0.36, B5, { gain: 0.3, dur: 0.45, bright: 0.6 }); },
+  // ready: a bell — come and get it
+  'stage-ready': (t) => { note(t, B5, { gain: 0.36, dur: 0.3 }); note(t + 0.12, E6, { gain: 0.44, dur: 0.8, bright: 0.5 }); note(t + 0.12, B5 * 2, { gain: 0.12, dur: 0.7, bright: 0.2 }); note(t + 0.5, E6, { gain: 0.22, dur: 0.6, bright: 0.3 }); },
+  // on the way: a low "vroom" thump then a fast rising run, like setting off
+  'stage-on_the_way': (t) => { thump(t, 0.45); [E5, GS5, B5, E6].forEach((f, i) => note(t + 0.06 + i * 0.07, f, { gain: 0.26 + i * 0.04, dur: 0.22, bright: 0.7 })); note(t + 0.38, GS5 * 2, { gain: 0.3, dur: 0.55, bright: 0.4 }); },
+  // delivered / collected: the full Mangao motif with a sparkle on top — done!
+  'stage-delivered': (t) => { motif(t, 1.1); note(t + 0.5, E6 * 1.5, { gain: 0.14, dur: 0.7, bright: 0.2 }); note(t + 0.62, E6 * 2, { gain: 0.1, dur: 0.6, bright: 0.2 }); },
+  // cancelled / declined: soft and falling, not alarming
+  'stage-cancelled': (t) => { note(t, B5, { gain: 0.3, dur: 0.3, bright: 0.4 }); note(t + 0.16, GS5, { gain: 0.28, dur: 0.3, bright: 0.4 }); note(t + 0.32, E5, { gain: 0.3, dur: 0.6, bright: 0.3 }); },
 };
+PLAYERS['stage-collected'] = PLAYERS['stage-delivered'];
+PLAYERS['stage-rejected'] = PLAYERS['stage-cancelled'];
+PLAYERS['stage-placed'] = PLAYERS.placed;
 
 /** Plays a Mangao sound. Returns false when sound is off or audio is not available. */
 export function playSound(kind = 'status', { force = false } = {}) {
@@ -225,13 +242,14 @@ const MAX_KEEP = 6;
  * Shows a Mangao notification.
  * @param {{ kind?: 'order'|'status'|'message'|'assign', title: string, body?: string, icon?: string,
  *           href?: string, actions?: { label: string, onClick?: Function, href?: string, primary?: boolean }[],
- *           silent?: boolean }} n
+ *           silent?: boolean, sound?: string, stage?: { steps: string[], at: number, tone: string } }} n
+ *   sound: which chime to play (defaults to kind); stage: shows an order-progress bar in the popup
  * @returns {number} id of the popup
  */
-export function notify({ kind = 'status', title, body = '', icon, href, actions = [], silent = false } = {}) {
-  if (!silent) playSound(kind);
+export function notify({ kind = 'status', title, body = '', icon, href, actions = [], silent = false, sound: soundKind, stage } = {}) {
+  if (!silent) playSound(soundKind || kind);
   const id = ++nextId;
-  const item = { id, kind, title: String(title || 'Mangao'), body: String(body || ''), icon: icon || DEFAULT_ICON[kind] || 'bi-bell-fill', href, actions, at: Date.now(), sticky: kind === 'order' };
+  const item = { id, kind, title: String(title || 'Mangao'), body: String(body || ''), icon: icon || DEFAULT_ICON[kind] || 'bi-bell-fill', href, actions, stage, at: Date.now(), sticky: kind === 'order' };
   items = [...items, item].slice(-MAX_KEEP);
   emit();
 
