@@ -90,7 +90,7 @@ function CartLine({ line }) {
   };
   return (
     <div className="cart-line">
-      <ImgTile image={p.image} cat={p.category} />
+      <ImgTile image={p.image} listingId={p.id} cat={p.category} />
       <div>
         <div className="cart-line-name">{p.name}</div>
         {opts && <div className="cart-line-opts">{opts}</div>}
@@ -152,6 +152,7 @@ export function CartDrawer() {
                 );
               })}
               {cart.problems.map((t) => <p className="min-warn" key={t}><i className="bi bi-exclamation-circle" aria-hidden="true" /><span>{t}</span></p>)}
+              <div className="cart-promo"><PromoBox id="cartPromo" /></div>
               <button type="button" className="remove-link" onClick={async () => {
                 if (await confirm({ title: 'Clear your basket?', text: `This removes all ${plural(cart.count, 'item')} from your basket.`, confirmLabel: 'Clear basket' })) { cart.clear(); toast('Basket cleared', { icon: 'bi-trash3' }); }
               }}>Clear basket</button>
@@ -160,10 +161,18 @@ export function CartDrawer() {
         </div>
         {cart.groups.length > 0 && (
           <div className="cart-footer">
-            <PromoBox id="cartPromo" />
-            <div className="mt-3"><Totals /></div>
+            <Totals />
             <button type="button" className="btn btn-mango btn-lg w-100 mt-3" disabled={blocked} onClick={() => go('/checkout')}>Go to checkout</button>
-            {blocked && <p className="tiny-note text-center">Fix the notes above to continue.</p>}
+            {blocked && (
+              <button type="button" className="cart-blocked-note" onClick={(e) => {
+                const warn = e.currentTarget.closest('.cart-panel')?.querySelector('.offcanvas-body .min-warn');
+                warn?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }}>
+                <i className="bi bi-exclamation-circle" aria-hidden="true" />
+                {cart.shortfalls[0] ? `Add ${rs(cart.shortfalls[0].short)} more from ${cart.shortfalls[0].vendor.name} to reach its minimum` : cart.problems[0] || 'Check the notes in your basket'}
+                <span className="visually-hidden"> (show in basket)</span>
+              </button>
+            )}
           </div>
         )}
       </div>

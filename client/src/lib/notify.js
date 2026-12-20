@@ -116,6 +116,15 @@ const PLAYERS = {
   status: (t) => { note(t, B5, { gain: 0.36, dur: 0.3 }); note(t + 0.13, E6, { gain: 0.4, dur: 0.55, bright: 0.7 }); },
   message: (t) => { note(t, GS5 * 1.5, { gain: 0.2, dur: 0.22, bright: 0.4 }); note(t + 0.09, B5 * 1.5, { gain: 0.18, dur: 0.3, bright: 0.4 }); },
   assign: (t) => { thump(t); motif(t + 0.08, 1.2); },
+  // customer's "order placed": a quick two-octave run up the Mangao chord that lands on a bright bell (~1.1 s).
+  // Built from the same notes as the store chime, so it sounds like Mangao, but it is fast and rising, not a call.
+  placed: (t) => {
+    thump(t, 0.35);
+    [E5, GS5, B5, E6, GS5 * 2].forEach((f, i) => note(t + 0.02 + i * 0.055, f, { gain: 0.26 + i * 0.03, dur: 0.24, bright: 0.6 }));
+    note(t + 0.33, B5 * 2, { gain: 0.34, dur: 0.9, bright: 0.3 });
+    note(t + 0.33, E6 * 2, { gain: 0.12, dur: 0.8, bright: 0.2 });
+    note(t + 0.33, E5, { gain: 0.16, dur: 0.9, bright: 0.2 });
+  },
 };
 
 /** Plays a Mangao sound. Returns false when sound is off or audio is not available. */

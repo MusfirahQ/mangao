@@ -1,7 +1,7 @@
 /* Mangao service worker.
    - Pages: network first, falls back to the cached app shell when offline.
    - Built assets (/assets/*) and fonts: cache first (file names change when content changes).
-   - Product images (/api/images/*): stale-while-revalidate.
+   - Product images (/catalog/* and /api/images/*): stale-while-revalidate.
    - Every other /api/* request is never cached, so logins, orders and payments stay live. */
 const VERSION = 'mangao-v1';
 const SHELL = `${VERSION}-shell`;
@@ -71,7 +71,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/api/images/')) { event.respondWith(staleWhileRevalidate(request, event)); return; }
+  if (url.pathname.startsWith('/api/images/') || url.pathname.startsWith('/catalog/')) {
+    event.respondWith(staleWhileRevalidate(request, event));
+    return;
+  }
   if (url.pathname.startsWith('/api/')) return; // never cache live data
   if (request.mode === 'navigate') { event.respondWith(networkFirstPage(request)); return; }
   if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/')) { event.respondWith(cacheFirst(request)); return; }

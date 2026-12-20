@@ -105,7 +105,7 @@ export function ProductModal() {
   return (
     <Modal onClose={closeProduct} labelledBy="pmTitle" className="product-modal">
       <button type="button" className="btn-close-float" aria-label="Close" onClick={closeProduct}><i className="bi bi-x-lg" aria-hidden="true" /></button>
-      <ImgTile image={p.image} cat={p.category} alt={p.name} />
+      <ImgTile image={p.image} listingId={p.id} cat={p.category} alt={p.name} />
       <div className="pm-body">
         {v && <Link className="p-vendor" to={`/store/${v.id}`} onClick={closeProduct}>{v.name} <span className="p-cat">{categoryLabel(p.category)}</span></Link>}
         <h2 className="h4 mt-1 mb-1" id="pmTitle">{p.name}</h2>

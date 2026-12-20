@@ -62,6 +62,7 @@ function AccountMenu() {
             {item('/favourites', 'bi-heart', 'Favourites')}
             {item('/login', 'bi-box-arrow-in-right', 'Log in or sign up')}
             {item('/partner', 'bi-shop', 'Sell on Mangao')}
+            {item('/rider', 'bi-bicycle', 'Rider portal')}
             {item('/map', 'bi-map', 'Map of places')}
             {item('/settings', 'bi-gear', 'Settings')}
             {item('/help', 'bi-life-preserver', 'Help & support')}
@@ -157,6 +158,7 @@ function Footer() {
             <li><Link to="/settings">Settings</Link></li>
             <li><Link to="/help">Help &amp; support</Link></li>
             <li><Link to="/partner">Partner with us</Link></li>
+            <li><Link to="/rider">Rider portal</Link></li>
           </ul>
         </nav>
         <div className="footer-disclaimer">

@@ -89,7 +89,7 @@ export function ProductCard({ product }) {
         </div>
       )}
       <FavButton kind="products" id={product.id} name={product.name} />
-      <ImgTile as="button" type="button" image={product.image} cat={product.category} alt={product.name}
+      <ImgTile as="button" type="button" image={product.image} listingId={product.id} cat={product.category} alt={product.name}
         aria-label={`View details for ${product.name}`} onClick={() => openProduct(product.id)} />
       {!product.available && <div className="sold-out" aria-hidden="true"><span>Sold out</span></div>}
       <div className="p-body">
@@ -121,7 +121,7 @@ export function MenuItem({ product }) {
           <FavButton kind="products" id={product.id} name={product.name} className="fav-mini" />
         </div>
       </div>
-      <ImgTile as="button" type="button" image={product.image} cat={product.category} alt={product.name}
+      <ImgTile as="button" type="button" image={product.image} listingId={product.id} cat={product.category} alt={product.name}
         aria-label={`View details for ${product.name}`} onClick={() => openProduct(product.id)} />
       <div className="menu-actions p-action"><AddControl product={product} /></div>
     </article>

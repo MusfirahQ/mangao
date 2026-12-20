@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { IMAGES } from '../lib/data.js';
+import { IMAGES, catalogPhoto } from '../lib/data.js';
 import { initials, isLight } from '../lib/format.js';
 import { useSettings } from '../context/SettingsContext.jsx';
 import Mangi from './Mangi.jsx';
@@ -8,16 +8,16 @@ const CAT_EMOJI = { food: '🍽️', groceries: '🛒', essentials: '🧴', shop
 const isUpload = (ref) => typeof ref === 'string' && ref.startsWith('img:') && ref.length > 4;
 
 /** URL for an image value: "img:<id>" (uploaded photo) or a built-in picture key. null if there is no photo. */
-export function imageUrl(ref) {
+export function imageUrl(ref, listingId) {
   if (isUpload(ref)) return `/api/images/${encodeURIComponent(ref.slice(4))}`;
-  return IMAGES[ref]?.photo || null;
+  return catalogPhoto(ref, listingId) || null;
 }
 
 /** Photo with an emoji illustration behind it (shown if the photo is off or fails to load). */
-export function ImgTile({ image, cat, alt = '', className = '', as: Tag = 'div', ...rest }) {
+export function ImgTile({ image, cat, alt = '', listingId, className = '', as: Tag = 'div', ...rest }) {
   const { settings } = useSettings();
   const emoji = isUpload(image) ? CAT_EMOJI[cat] || '🛍️' : (IMAGES[image]?.emoji || '🛍️');
-  const src = imageUrl(image);
+  const src = imageUrl(image, listingId);
   const [state, setState] = useState('loading');
   useEffect(() => { setState('loading'); }, [src]);
   const showPhoto = settings.photos && src && state !== 'failed';
@@ -32,15 +32,23 @@ export function ImgTile({ image, cat, alt = '', className = '', as: Tag = 'div',
   );
 }
 
-/** The store's uploaded logo, or a coloured square with its initials */
+const storeLogos = import.meta.glob('../assets/logos/*.svg', {
+  eager: true, query: '?no-inline', import: 'default',
+});
+
+export function vendorLogoUrl(vendor) {
+  if (isUpload(vendor.logo)) return imageUrl(vendor.logo);
+  return storeLogos[`../assets/logos/${vendor.id}.svg`] || null;
+}
+
+/** Use initials for stores without a logo or when an image fails to load. */
 export function VendorLogo({ vendor, style }) {
-  const [failed, setFailed] = useState(false);
-  const logo = isUpload(vendor.logo) && !failed ? imageUrl(vendor.logo) : null;
-  useEffect(() => { setFailed(false); }, [vendor.logo]);
-  if (logo) {
+  const [failed, setFailed] = useState(null);
+  const logo = vendorLogoUrl(vendor);
+  if (logo && failed !== logo) {
     return (
       <span className="vendor-logo has-img" aria-hidden="true" style={style}>
-        <img src={logo} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+        <img key={logo} src={logo} alt="" loading="lazy" decoding="async" onError={() => setFailed(logo)} />
       </span>
     );
   }

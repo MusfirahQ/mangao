@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STATUS_LABEL, statusClass } from '../lib/data.js';
 import { rs, fmtDate, agoText, plural } from '../lib/format.js';
@@ -11,7 +11,9 @@ import { EmptyState, Loading } from '../components/Common.jsx';
 import { SoundToggle } from '../components/NotificationHost.jsx';
 import useTitle from '../lib/useTitle.js';
 
-const GPS_EVERY_MS = 15000;
+const MapView = lazy(() => import('../components/MapView.jsx'));
+
+const GPS_EVERY_MS = 8000;
 const hasPoint = (p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng);
 const mapsDir = (p) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 const optionText = (i) => (i.options || []).map((op) => op.name).filter(Boolean).join(', ');
@@ -66,6 +68,7 @@ function JobCard({ order: o, onStep }) {
   const cash = o.payment === 'Cash';
   const picked = o.status === 'on_the_way';
   const [busy, setBusy] = useState(false);
+  const [showMap, setShowMap] = useState(false);
   const step = async (s) => { setBusy(true); try { await onStep(o, s); } finally { setBusy(false); } };
   const notReady = ['placed', 'accepted', 'preparing'].includes(o.status);
   return (
@@ -104,6 +107,19 @@ function JobCard({ order: o, onStep }) {
           </div>
         </div>
       </div>
+
+      {hasPoint(o.storeLocation) && hasPoint(o.destination) && (
+        <div className="job-map">
+          <button type="button" className="btn btn-sm btn-outline-dark" aria-expanded={showMap} onClick={() => setShowMap((v) => !v)}>
+            <i className={`bi ${showMap ? 'bi-chevron-up' : 'bi-signpost-split'}`} aria-hidden="true" /> {showMap ? 'Hide route' : 'Show route'}
+          </button>
+          {showMap && (
+            <Suspense fallback={<p className="small text-body-secondary mt-2">Loading map…</p>}>
+              <MapView store={o.storeLocation} storeName={o.storeName} dest={{ ...o.destination, approximate: false }} label={`Route from ${o.storeName} to ${o.contact?.name || 'the customer'}`} />
+            </Suspense>
+          )}
+        </div>
+      )}
 
       <details className="job-items">
         <summary>{plural(o.items.reduce((t, i) => t + i.qty, 0), 'item')} in this order</summary>

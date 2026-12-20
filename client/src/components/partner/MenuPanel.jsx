@@ -89,7 +89,7 @@ export default function MenuPanel({ products: initial, refresh }) {
             <ul className="menu-list">
               {list.map((p, idx) => (
                 <li key={p.id} className={`menu-row ${p.available ? '' : 'sold-out'}`}>
-                  <ImgTile image={p.image} cat={p.category} className="menu-thumb" />
+                  <ImgTile image={p.image} listingId={p.id} cat={p.category} className="menu-thumb" />
                   <div className="menu-info">
                     <strong>{p.name}</strong>
                     <span className="small text-body-secondary">

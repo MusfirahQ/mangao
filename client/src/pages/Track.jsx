@@ -14,9 +14,13 @@ import useTitle from '../lib/useTitle.js';
 
 function mapStatusText(o) {
   if (o.mode === 'pickup') return o.status === 'ready' ? 'Ready to collect' : '';
-  if (o.status === 'on_the_way') return o.rider ? `Rider location · updated ${agoText(o.rider.at)}` : 'Waiting for the rider to share their location';
+  if (o.status === 'on_the_way') {
+    if (!o.rider) return 'Waiting for the rider to share their location';
+    const stale = Date.now() - new Date(o.rider.at).getTime() > 90000;
+    return stale ? `Rider's signal is weak · last seen ${agoText(o.rider.at)}` : `Live · updated ${agoText(o.rider.at)}`;
+  }
   if (o.status === 'delivered') return 'Delivered';
-  return 'The rider appears here once your order is on its way';
+  return o.mode === 'delivery' ? 'The rider appears here once your order leaves the store' : '';
 }
 
 export default function Track() {
@@ -123,11 +127,12 @@ export default function Track() {
           <div className="map-head"><h2 className="panel-title mb-0" id="mapTitle">{o.mode === 'pickup' ? 'Where to collect' : 'Live map'}</h2><span className="map-status">{mapStatusText(o)}</span></div>
           <MapView store={o.storeLocation} storeName={o.storeName} dest={o.mode === 'delivery' ? o.destination : null}
             rider={o.status === 'on_the_way' ? o.rider : null}
+            live={o.status === 'on_the_way'}
             label={`Map showing ${o.mode === 'pickup' ? 'the store' : 'the store, your delivery location and the rider'}`} />
           <p className="tiny-note mb-0">{o.mode === 'pickup' ? [o.storeName, o.storeArea].filter(Boolean).join(', ')
             : o.destination && o.destination.approximate === false
-              ? 'The house pin is the exact spot you chose at checkout. The rider pin moves live while your order is on the way.'
-              : 'The house pin marks your area, not your exact address. The rider pin moves live while your order is on the way.'}</p>
+              ? 'The house pin is the exact spot you chose at checkout. Once your order leaves the store, the rider moves live along the road route.'
+              : 'The house pin marks your area, not your exact address. Once your order leaves the store, the rider moves live along the road route.'}</p>
         </section>
       )}
 

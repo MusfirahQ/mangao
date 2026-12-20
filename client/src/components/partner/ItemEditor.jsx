@@ -181,7 +181,7 @@ export default function ItemEditor({ product, sections, defaultSection = '', onC
             <strong>Please fix:</strong><ul>{errs.map((t) => <li key={t}>{t}</li>)}</ul>
           </div>
         )}
-        <ImagePicker label="Item photo" value={f.image} onChange={(image) => setF((cur) => ({ ...cur, image }))} hint="A clear photo sells more. Square photos look best." />
+        <ImagePicker listingId={product?.id} label="Item photo" value={f.image} onChange={(image) => setF((cur) => ({ ...cur, image }))} hint="A clear photo sells more. Square photos look best." />
         <div className="row g-3 mt-1">
           <div className="col-sm-8"><label htmlFor="itName" className="form-label">Item name</label>
             <input id="itName" className="form-control form-control-lg" maxLength={80} placeholder="e.g. Zinger Burger" value={f.name} onChange={set('name')} /></div>

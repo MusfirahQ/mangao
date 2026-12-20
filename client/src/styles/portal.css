@@ -130,9 +130,9 @@
 .opt-rules { display: flex; gap: 8px 20px; flex-wrap: wrap; align-items: center; margin: 10px 0; font-size: .9rem; }
 .num-sm { width: 72px; }
 .opt-choices { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }
-.opt-choice { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto auto; gap: 6px; align-items: center; }
+.opt-choices .opt-choice { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto auto; gap: 6px; align-items: center; }
 .opt-add { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-@media (max-width: 575.98px) { .opt-choice { grid-template-columns: minmax(0, 1fr) 120px auto auto; } }
+@media (max-width: 575.98px) { .opt-choices .opt-choice { grid-template-columns: minmax(0, 1fr) 120px auto auto; } }
 
 /* store & hours */
 .hours-grid { display: grid; gap: 6px; }
@@ -220,3 +220,4 @@ html[data-theme="dark"] .open-switch.off, html[data-theme="dark"] .gps-status.de
 html[data-theme="dark"] .ip-busy { background: rgba(0, 0, 0, .5); }
 
 @media print { .nh-stack { display: none !important; } }
+.job-map { margin: 4px 0 10px; } .job-map .track-map-wrap { margin-top: 10px; } .job-map .track-map { height: 260px; }

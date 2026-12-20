@@ -1,0 +1,362 @@
+{
+  "curry": {
+    "raiwind-road-karahi-house": "karahi",
+    "raiwind-road-karahi-house-1": true,
+    "raiwind-road-karahi-house-2": true,
+    "raiwind-road-karahi-house-3": true,
+    "raiwind-road-karahi-house-4": true,
+    "nihari-nawab": "nihari",
+    "nihari-nawab-1": true,
+    "nihari-nawab-2": true,
+    "nihari-nawab-3": true,
+    "wok-and-tarka": "noodles",
+    "wok-and-tarka-1": true,
+    "wok-and-tarka-3": true,
+    "wok-and-tarka-5": "soup",
+    "haleem-haveli": "haleem",
+    "subah-savera-halwa-puri": "puri",
+    "subah-savera-halwa-puri-1": true,
+    "subah-savera-halwa-puri-5": true,
+    "hostel-thali-point": "thali",
+    "hostel-thali-point-2": true,
+    "hostel-thali-point-3": true,
+    "thin-crust-theory-4": "alfredo",
+    "thin-crust-theory-5": "pasta",
+    "purani-haveli-paye": true,
+    "purani-haveli-paye-1": "w-paye",
+    "purani-haveli-paye-2": true,
+    "main-boulevard-grill-4": true
+  },
+  "naan": {
+    "raiwind-road-karahi-house-5": true,
+    "tandoor-tales-6": true,
+    "campus-chai-dhaba-4": true,
+    "campus-chai-dhaba-6": true,
+    "nihari-nawab-4": true,
+    "nihari-nawab-5": true,
+    "haleem-haveli-5": true,
+    "subah-savera-halwa-puri-2": true,
+    "hostel-thali-point-5": true,
+    "seekh-and-sizzle-5": true,
+    "purani-haveli-paye-5": true,
+    "purani-haveli-paye-6": true
+  },
+  "fries": {
+    "chaska-corner": "chaat",
+    "smash-bros-burgers-5": true,
+    "broast-bhai-5": true,
+    "roll-mehfil-6": true,
+    "zinger-zila-5": true,
+    "johar-town-chatkhara": true,
+    "johar-town-chatkhara-5": true,
+    "johar-town-chatkhara-6": true,
+    "wing-commander-wings-5": true
+  },
+  "salad": {
+    "chaska-corner-1": true,
+    "broast-bhai-6": "coleslaw",
+    "shawarma-shehzada-5": "hummus",
+    "main-boulevard-grill-5": true,
+    "johar-town-chatkhara-1": true,
+    "johar-town-chatkhara-2": true,
+    "lahori-club-sandwich-co-5": true
+  },
+  "yogurt": {
+    "chaska-corner-2": "w-dahi-bhallay",
+    "hostel-thali-point-6": true,
+    "johar-town-chatkhara-4": "w-dahi-bhallay",
+    "mall-road-sajji-house-6": true,
+    "campus-daily-mart-2": true
+  },
+  "friedChicken": {
+    "chaska-corner-5": "pakora",
+    "broast-bhai-1": true,
+    "wok-and-tarka-6": "prawn",
+    "wing-commander-wings": "wings"
+  },
+  "burger": {
+    "chaska-corner-6": "campus-chai-dhaba-7",
+    "campus-chai-dhaba-7": true,
+    "smash-bros-burgers-1": true,
+    "smash-bros-burgers-3": true,
+    "smash-bros-burgers-4": true
+  },
+  "softDrink": {
+    "chaska-corner-7": true,
+    "smash-bros-burgers-8": "softDrink",
+    "daig-and-dum-biryani-8": "softDrink",
+    "broast-bhai-7": "softDrink",
+    "slice-sahab-pizza-7": "softDrink",
+    "shawarma-shehzada-6": true,
+    "roll-mehfil-7": "softDrink",
+    "wok-and-tarka-7": "softDrink",
+    "lassi-and-shake-lab-5": "juice",
+    "lassi-and-shake-lab-6": true,
+    "seekh-and-sizzle-7": "softDrink",
+    "thin-crust-theory-7": "softDrink",
+    "zinger-zila-7": "softDrink",
+    "main-boulevard-grill-7": true,
+    "lawn-wala-cafe-7": "lemonade",
+    "mall-road-sajji-house-7": "softDrink",
+    "wing-commander-wings-7": "softDrink",
+    "campus-daily-mart-10": "softDrink"
+  },
+  "bbq": {
+    "tandoor-tales-1": true,
+    "tandoor-tales-2": true,
+    "tandoor-tales-3": true,
+    "tandoor-tales-4": "kebab",
+    "tandoor-tales-5": true,
+    "seekh-and-sizzle": true,
+    "seekh-and-sizzle-1": true,
+    "seekh-and-sizzle-2": true,
+    "seekh-and-sizzle-3": true,
+    "seekh-and-sizzle-4": true,
+    "main-boulevard-grill": true,
+    "main-boulevard-grill-1": "steak",
+    "mall-road-sajji-house": "chicken",
+    "mall-road-sajji-house-3": true
+  },
+  "coffee": {
+    "campus-chai-dhaba": "tea",
+    "brew-bench-cafe-1": true,
+    "brew-bench-cafe-3": true,
+    "kneaded-cafe-bakehouse-6": true,
+    "lawn-wala-cafe-5": true
+  },
+  "tea": {
+    "campus-chai-dhaba-1": true,
+    "campus-chai-dhaba-2": true,
+    "campus-chai-dhaba-3": true,
+    "subah-savera-halwa-puri-7": true,
+    "johar-town-chatkhara-7": true,
+    "campus-daily-mart-6": "teaLeaves",
+    "mohalla-kiryana-store-7": true
+  },
+  "eggs": {
+    "campus-chai-dhaba-5": "paratha",
+    "lawn-wala-cafe-1": true,
+    "lawn-wala-cafe-2": "eggsB",
+    "phase-mart-superstore-3": true,
+    "mohalla-kiryana-store-9": true
+  },
+  "bread": {
+    "campus-chai-dhaba-8": true,
+    "mall-road-sajji-house-4": true,
+    "campus-daily-mart-4": true,
+    "morning-crumb-bakers-1": true,
+    "morning-crumb-bakers-3": true,
+    "morning-crumb-bakers-4": true
+  },
+  "burger2": {
+    "smash-bros-burgers-2": true,
+    "broast-bhai-4": true,
+    "zinger-zila": true,
+    "zinger-zila-1": true,
+    "zinger-zila-3": true,
+    "zinger-zila-4": true
+  },
+  "shake": {
+    "smash-bros-burgers-7": true,
+    "nihari-nawab-7": true,
+    "subah-savera-halwa-puri-6": true,
+    "lassi-and-shake-lab": "lassi",
+    "lassi-and-shake-lab-1": true,
+    "lassi-and-shake-lab-3": true,
+    "lassi-and-shake-lab-4": true,
+    "purani-haveli-paye-7": true
+  },
+  "spices": {
+    "nihari-nawab-6": "ginger",
+    "sabz-tokri-fruits-veg-12": "garlic",
+    "mohalla-kiryana-store-6": "chiliPowder"
+  },
+  "biryani": {
+    "daig-and-dum-biryani-1": true,
+    "daig-and-dum-biryani-2": true,
+    "daig-and-dum-biryani-3": true
+  },
+  "rice": {
+    "daig-and-dum-biryani-4": "pulao",
+    "daig-and-dum-biryani-5": true,
+    "wok-and-tarka-2": "orangeChicken",
+    "wok-and-tarka-4": "friedRice",
+    "mall-road-sajji-house-5": true,
+    "campus-daily-mart-5": "instant",
+    "phase-mart-superstore-5": "rawRice",
+    "mohalla-kiryana-store-5": true
+  },
+  "patty": {
+    "daig-and-dum-biryani-6": true,
+    "kneaded-cafe-bakehouse-2": true,
+    "morning-crumb-bakers-5": true,
+    "morning-crumb-bakers-6": true
+  },
+  "dessert": {
+    "daig-and-dum-biryani-7": "w-zarda",
+    "haleem-haveli-6": "kheer",
+    "subah-savera-halwa-puri-4": true,
+    "kulfi-kahani": "kulfi",
+    "kulfi-kahani-1": true,
+    "kulfi-kahani-2": true,
+    "kulfi-kahani-3": true,
+    "kulfi-kahani-5": "halwa",
+    "kulfi-kahani-6": "w-rabri",
+    "royal-kheer-falooda": "sweets",
+    "royal-kheer-falooda-1": true,
+    "royal-kheer-falooda-2": "w-falooda",
+    "royal-kheer-falooda-3": true,
+    "royal-kheer-falooda-4": "jamun",
+    "royal-kheer-falooda-5": true,
+    "royal-kheer-falooda-6": true,
+    "kulfi-kahani-4": "w-falooda"
+  },
+  "wings": {
+    "broast-bhai-2": true,
+    "slice-sahab-pizza-6": true,
+    "zinger-zila-6": true,
+    "wing-commander-wings-1": true,
+    "wing-commander-wings-2": true,
+    "wing-commander-wings-3": true,
+    "wing-commander-wings-4": true
+  },
+  "nuggets": {
+    "broast-bhai-3": true,
+    "wing-commander-wings-6": true
+  },
+  "pizza": {
+    "slice-sahab-pizza-1": true,
+    "slice-sahab-pizza-2": true,
+    "thin-crust-theory-2": true
+  },
+  "pizza2": {
+    "slice-sahab-pizza-4": true,
+    "thin-crust-theory": true,
+    "thin-crust-theory-1": true,
+    "thin-crust-theory-3": true
+  },
+  "wrap": {
+    "shawarma-shehzada-1": true,
+    "shawarma-shehzada-2": true,
+    "shawarma-shehzada-3": "w-shawarma",
+    "shawarma-shehzada-4": true,
+    "roll-mehfil": "rolls",
+    "roll-mehfil-1": true,
+    "roll-mehfil-2": true,
+    "roll-mehfil-3": true,
+    "roll-mehfil-4": true,
+    "roll-mehfil-5": true
+  },
+  "daal": {
+    "haleem-haveli-1": true,
+    "haleem-haveli-2": true,
+    "haleem-haveli-3": true,
+    "subah-savera-halwa-puri-3": "chickpeas",
+    "hostel-thali-point-1": true,
+    "purani-haveli-paye-4": true,
+    "phase-mart-superstore-9": "rawLentils",
+    "mohalla-kiryana-store-4": true
+  },
+  "coffee2": {
+    "brew-bench-cafe-4": true,
+    "kneaded-cafe-bakehouse-7": true,
+    "lahori-club-sandwich-co-6": true
+  },
+  "cake": {
+    "brew-bench-cafe-7": "muffin",
+    "kneaded-cafe-bakehouse-4": true,
+    "kneaded-cafe-bakehouse-5": "cupcake",
+    "lawn-wala-cafe-3": "cheesecake",
+    "lawn-wala-cafe-4": true,
+    "morning-crumb-bakers-7": true,
+    "morning-crumb-bakers-8": true
+  },
+  "sandwich": {
+    "brew-bench-cafe-8": true,
+    "lawn-wala-cafe-6": true,
+    "lahori-club-sandwich-co-1": true,
+    "lahori-club-sandwich-co-2": true,
+    "lahori-club-sandwich-co-3": true,
+    "lahori-club-sandwich-co-4": true
+  },
+  "vegetables": {
+    "hostel-thali-point-4": true,
+    "sabz-tokri-fruits-veg-7": "potatoes",
+    "sabz-tokri-fruits-veg-8": "chilli",
+    "sabz-tokri-fruits-veg-9": "herbs",
+    "sabz-tokri-fruits-veg-10": "spinach",
+    "sabz-tokri-fruits-veg-11": "carrots"
+  },
+  "water": {
+    "hostel-thali-point-7": true,
+    "campus-daily-mart-9": true,
+    "raiwind-road-care-pharmacy-3": "powder",
+    "raiwind-road-care-pharmacy-4": "syrup"
+  },
+  "ketchup": {
+    "seekh-and-sizzle-6": "w-chutney"
+  },
+  "garlicBread": {
+    "thin-crust-theory-6": true
+  },
+  "croissant": {
+    "kneaded-cafe-bakehouse": true,
+    "kneaded-cafe-bakehouse-1": true
+  },
+  "chicken": {
+    "main-boulevard-grill-2": true,
+    "main-boulevard-grill-3": true,
+    "mall-road-sajji-house-1": "w-sajji",
+    "mall-road-sajji-house-2": true,
+    "phase-mart-superstore-4": "rawChicken"
+  },
+  "brownie": {
+    "main-boulevard-grill-6": true,
+    "morning-crumb-bakers-11": true
+  },
+  "bananas": {
+    "johar-town-chatkhara-3": "fruit",
+    "sabz-tokri-fruits-veg-2": "oranges",
+    "sabz-tokri-fruits-veg-3": "apples",
+    "sabz-tokri-fruits-veg-4": "guava"
+  },
+  "sanitizer": {
+    "raiwind-road-care-pharmacy-1": "tablets",
+    "raiwind-road-care-pharmacy-2": true,
+    "raiwind-road-care-pharmacy-5": true,
+    "raiwind-road-care-pharmacy-6": true
+  },
+  "tissues": {
+    "raiwind-road-care-pharmacy-7": "bandages"
+  },
+  "batteries": {
+    "raiwind-road-care-pharmacy-8": "thermometer"
+  },
+  "donut": {
+    "morning-crumb-bakers-9": true,
+    "morning-crumb-bakers-10": true
+  },
+  "milk": {
+    "phase-mart-superstore-1": true,
+    "phase-mart-superstore-2": "cheese",
+    "mohalla-kiryana-store-8": true
+  },
+  "flour": {
+    "mohalla-kiryana-store-1": true
+  },
+  "sugar": {
+    "mohalla-kiryana-store-2": true
+  },
+  "oil": {
+    "mohalla-kiryana-store-3": "ghee"
+  },
+  "soap": {
+    "mohalla-kiryana-store-10": true
+  },
+  "bulb": {
+    "mohalla-kiryana-store-11": "candles"
+  },
+  "dishLiquid": {
+    "mohalla-kiryana-store-12": "dishLiquid"
+  }
+}

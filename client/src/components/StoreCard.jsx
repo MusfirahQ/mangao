@@ -17,7 +17,7 @@ export default function StoreCard({ vendor: v }) {
       <Link className="vendor-link" to={`/store/${v.id}`} aria-label={`${v.name}${v.isOpen ? '' : `, closed now${v.openText ? `. ${v.openText}` : ''}`}, rated ${ratingText(v)}, ${etaText(v, mode)}`} />
       {badge && <span className="deal-badge">{badge}</span>}
       <FavButton kind="vendors" id={v.id} name={v.name} />
-      <ImgTile image={v.cover} cat={v.type === 'shop' ? 'shop' : 'food'} />
+      <ImgTile image={v.cover} listingId={v.id} cat={v.type === 'shop' ? 'shop' : 'food'} />
       <div className="vendor-body">
         <VendorLogo vendor={v} />
         <h3 className="vendor-name">

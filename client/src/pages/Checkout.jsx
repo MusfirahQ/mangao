@@ -13,6 +13,7 @@ import { Totals, PromoBox, optionsText } from '../components/Basket.jsx';
 import MapPicker from '../components/MapPicker.jsx';
 import { addrIcon } from '../components/Overlays.jsx';
 import useTitle from '../lib/useTitle.js';
+import { playSound, primeAudio } from '../lib/notify.js';
 
 const pinOf = (a) => (a && Number.isFinite(a.lat) && Number.isFinite(a.lng) ? { lat: a.lat, lng: a.lng } : null);
 
@@ -96,6 +97,7 @@ export default function Checkout() {
     if (msgs.length) { setSummary({ title: `Please fix ${plural(msgs.length, 'thing')}:`, items: msgs }); return; }
     setSummary(null);
     setBusy(true);
+    primeAudio(); // unlock audio during the click, so the 'placed' sound can play when the server answers
     try {
       const res = await api('/orders', {
         method: 'POST',
@@ -111,6 +113,7 @@ export default function Checkout() {
         },
       });
       setOrders((list) => [...res.orders, ...list]);
+      playSound('placed');
       cart.clear();
       cart.setTip(null);
       reloadAddresses().catch(() => {});

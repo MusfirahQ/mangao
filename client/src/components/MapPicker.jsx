@@ -7,7 +7,15 @@ import { COMSATS_LAHORE, LAHORE_MAX_BOUNDS, inLahore } from '../lib/data.js';
 
 const round6 = (n) => Math.round(n * 1e6) / 1e6;
 const toLatLng = (c) => (Array.isArray(c) ? c : c && Number.isFinite(c.lat) ? [c.lat, c.lng] : null);
-const pinIcon = () => L.divIcon({ className: 'map-pin pin-home', html: '<i class="bi bi-geo-alt-fill"></i>', iconSize: [40, 40], iconAnchor: [20, 40] });
+const pinIcon = () => L.divIcon({ className: 'map-pin pin-home', html: '<span class="pin-body"><i class="bi bi-geo-alt-fill"></i></span>', iconSize: [40, 40], iconAnchor: [20, 44] });
+
+/** OpenStreetMap street tiles (free, no key). CSS softens their colours so pins and routes stand out. */
+export function addBaseTiles(m) {
+  m.getContainer().classList.add('soft-tiles');
+  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).addTo(m);
+}
 
 /** Scroll-wheel zoom only after the map is clicked or focused, so the page still scrolls past it. */
 export function wheelZoomOnFocus(m) {
@@ -49,9 +57,7 @@ export default function MapPicker({ value, onChange, center, height = 300, label
   // create the map once
   useEffect(() => {
     const m = L.map(el.current, { scrollWheelZoom: false, minZoom: 11, maxBounds: LAHORE_MAX_BOUNDS, maxBoundsViscosity: 1 });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(m);
+    addBaseTiles(m);
     m.setView(start, zoom);
     m.on('click', (e) => pick(e.latlng));
     wheelZoomOnFocus(m);

@@ -15,7 +15,7 @@ const STAGE_TEXT = { resizing: 'Making the photo smaller…', uploading: 'Upload
  *   hint       small help text under the buttons
  *   disabled
  */
-export default function ImagePicker({ value, onChange, label = 'Photo', shape = 'square', allowRemove = true, hint = '', disabled = false }) {
+export default function ImagePicker({ value, listingId, fallbackSrc, onChange, label = 'Photo', shape = 'square', allowRemove = true, hint = '', disabled = false }) {
   const id = useId();
   const fileRef = useRef(null);
   const camRef = useRef(null);
@@ -23,7 +23,7 @@ export default function ImagePicker({ value, onChange, label = 'Photo', shape = 
   const [error, setError] = useState('');
   const [preview, setPreview] = useState(''); // local data URL shown straight after upload
   const busy = stage === 'resizing' || stage === 'uploading';
-  const src = preview || imageUrl(value);
+  const src = preview || imageUrl(value, listingId) || fallbackSrc;
 
   const pick = async (e) => {
     const file = e.target.files?.[0];
@@ -58,7 +58,7 @@ export default function ImagePicker({ value, onChange, label = 'Photo', shape = 
             <button type="button" className="btn btn-outline-dark ip-camera" disabled={busy || disabled} onClick={() => camRef.current?.click()} aria-describedby={`${id}-label`}>
               <i className="bi bi-camera" aria-hidden="true" /> Take photo
             </button>
-            {allowRemove && src && !busy && (
+            {allowRemove && value && !busy && (
               <button type="button" className="btn btn-link text-danger" disabled={disabled} onClick={remove}>Remove</button>
             )}
           </div>

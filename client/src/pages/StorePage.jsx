@@ -143,7 +143,7 @@ export default function StorePage() {
   return (
     <section aria-labelledby="vendorName">
       <div className="vendor-hero">
-        <ImgTile image={v.cover} cat={v.type === 'shop' ? 'shop' : 'food'} className="vendor-cover" />
+        <ImgTile image={v.cover} listingId={v.id} cat={v.type === 'shop' ? 'shop' : 'food'} className="vendor-cover" />
         <div className="container-xl vendor-head">
           <div className="vendor-head-card">
             <VendorLogo vendor={v} />

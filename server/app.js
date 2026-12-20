@@ -13,6 +13,7 @@ import partnerRoutes from './routes/partner.js';
 import supportRoutes from './routes/support.js';
 import adminRoutes from './routes/admin.js';
 import imageRoutes from './routes/images.js';
+import routeRoutes from './routes/route.js';
 import { isProd } from './config.js';
 
 const app = express();
@@ -64,6 +65,7 @@ api.use('/partner', partnerRoutes);
 api.use('/support', supportRoutes);
 api.use('/admin', adminRoutes);
 api.use('/images', imageRoutes);
+api.use('/route', routeRoutes);
 api.use((_req, _res, next) => next(new HttpError(404, 'Not found.')));
 
 app.use('/api', api);

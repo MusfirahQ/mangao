@@ -45,6 +45,7 @@ rider `rider@mangao.local / rider12345`.
 |---|---|---|
 | `MONGODB_URI` | yes | MongoDB connection string |
 | `JWT_SECRET` | yes in production | Signs login cookies. Production refuses to start unless it is at least 32 random characters. |
+| `ROUTING_URL` | no | Road-route server for the tracking map (OSRM API). Defaults to the free public OSRM demo, which has light usage limits; for heavy traffic run your own OSRM and put its URL here. If routing fails, the map draws a straight line. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | yes in production | First admin account (password 12+ characters). |
 | `PUBLIC_URL` | recommended | Site address used in password reset links, e.g. `https://mangao.pk`. |
 | `SEED_DEMO` | no | `true` adds the sample stores even in production; `false` never does. Default: only outside production. |

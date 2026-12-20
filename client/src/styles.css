@@ -144,7 +144,16 @@ main { min-height: 60vh; outline: none; }
 @keyframes bump { 40% { transform: scale(1.3); } }
 
 /* ---------- Storefront hero ---------- */
-.hero { background: linear-gradient(110deg, #ffdc71, #ffb326); color: var(--charcoal); overflow: hidden; position: relative; border-radius: 28px; padding: clamp(32px, 4vw, 62px) 45% clamp(32px, 4vw, 62px) 5%; margin-top: 24px; }
+.hero {
+  background-color: var(--mango);
+  background-image: radial-gradient(ellipse 36% 110% at 78% 113%, rgb(240 120 36 / 55%) 99.7%, transparent 100%);
+  color: var(--charcoal);
+  overflow: hidden;
+  position: relative;
+  border-radius: 28px;
+  padding: clamp(32px, 4vw, 62px) 45% clamp(32px, 4vw, 62px) 5%;
+  margin-top: 24px;
+}
 .hero .mode-toggle { background: #fff9; border-color: transparent; }
 .hero .mode-btn:not([aria-checked="true"]) { color: var(--charcoal); }
 .hero-title { font-size: clamp(2.6rem, 5.6vw, 5rem); color: inherit; font-weight: 800; line-height: 1.05; letter-spacing: -.055em; margin: 22px 0 14px; }
@@ -746,11 +755,12 @@ html[data-theme="dark"] .sim-badge.live { background: #1F3326; color: #A9DDBC; b
 .map-status { font-size: .86rem; color: var(--text-2); font-weight: 500; }
 .track-map { height: 340px; border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); z-index: 0; margin-bottom: 8px; }
 .leaflet-container { font-family: var(--font-body); }
-.map-pin { display: flex !important; align-items: center; justify-content: center; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); color: #fff; font-size: 1.1rem; box-shadow: 0 4px 10px rgba(0,0,0,.25); border: 3px solid #fff; }
-.map-pin i { transform: rotate(45deg); }
-.pin-store { background: var(--charcoal); }
-.pin-home { background: var(--mango-deep); }
-.pin-rider { border-radius: 50%; transform: none; background: #2E9D5B; font-size: 1.25rem; position: relative; }
+.map-pin { background: none; border: 0; }
+.map-pin .pin-body { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); color: #fff; font-size: 1.05rem; box-shadow: 0 4px 10px rgba(0,0,0,.25); border: 3px solid #fff; background: var(--charcoal); }
+.map-pin .pin-body i { transform: rotate(45deg); line-height: 1; }
+.pin-store .pin-body { background: var(--charcoal); }
+.pin-home .pin-body { background: var(--mango-deep); }
+.pin-rider { display: flex !important; align-items: center; justify-content: center; color: #fff; border-radius: 50%; background: #2E9D5B; font-size: 1.25rem; position: relative; box-shadow: 0 4px 10px rgba(0,0,0,.25); border: 3px solid #fff; }
 .pin-rider i { transform: none; position: relative; z-index: 1; }
 .rider-pulse { position: absolute; inset: -6px; border-radius: 50%; background: rgba(46,157,91,.35); animation: riderPulse 1.8s ease-out infinite; }
 @keyframes riderPulse { from { transform: scale(.7); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
@@ -796,7 +806,12 @@ html[data-theme="dark"] .rider-share.on .panel-title, html[data-theme="dark"] .r
   .bottom-nav a.active .bi { background: var(--cream); padding: 0 11px; border-radius: 24px; color: var(--charcoal); }
 }
 @media (max-width: 767.98px) {
-  .hero { padding: 20px 16px 16px; margin-top: 12px; border-radius: 22px; }
+  .hero {
+    background-image: radial-gradient(circle at 82% 40%, rgb(240 120 36 / 55%) 33%, transparent 33.3%);
+    padding: 20px 16px 16px;
+    margin-top: 12px;
+    border-radius: 22px;
+  }
   .hero-title { margin: 18px 0 12px; font-size: clamp(2.25rem, 10vw, 3rem); }
   .hero-title span { display: block; }
   .hero-sub { max-width: 36ch; font-size: .94rem; line-height: 1.4; margin-bottom: 16px; }
@@ -831,3 +846,31 @@ html[data-theme="dark"] .rider-share.on .panel-title, html[data-theme="dark"] .r
   .bottom-nav a { font-size: .66rem; }
   .block-head h2 { font-size: 1rem; }
 }
+
+/* ---------- tracking map: route, ETA chip, labels, rider heading ---------- */
+.track-map-wrap { position: relative; margin-bottom: 8px; }
+.track-map-wrap .track-map { margin-bottom: 0; height: 380px; }
+.map-chip { position: absolute; z-index: 500; top: 12px; right: 12px; display: flex; align-items: center; gap: 10px; background: var(--surface); color: var(--text); border-radius: 14px; padding: 8px 14px 8px 10px; box-shadow: 0 6px 20px rgba(0,0,0,.16); max-width: calc(100% - 72px); pointer-events: none; }
+.map-chip > i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 1.1rem; background: var(--surface-2); flex-shrink: 0; }
+.map-chip.live > i { background: #2E9D5B; color: #fff; }
+.map-chip.here > i { background: var(--mango-deep); color: #fff; }
+.map-chip strong { display: block; font-size: .98rem; line-height: 1.2; }
+.map-chip small { display: block; font-size: .78rem; color: var(--text-2); }
+.map-recentre { position: absolute; z-index: 500; right: 12px; bottom: 28px; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 600; font-size: .85rem; padding: 8px 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.map-recentre:hover { background: var(--surface-2); }
+.leaflet-tooltip.map-label { background: var(--charcoal); color: #fff; border: 0; border-radius: 8px; padding: 3px 8px; font-size: .75rem; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.2); max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.leaflet-tooltip.map-label::before { border-top-color: var(--charcoal); }
+.leaflet-tooltip.map-label-home { background: var(--mango-deep); }
+.leaflet-tooltip.map-label-home::before { border-top-color: var(--mango-deep); }
+.rider-heading { position: absolute; inset: -11px; opacity: 0; transition: transform .6s ease, opacity .3s; pointer-events: none; }
+.rider-heading.on { opacity: 1; }
+.rider-heading::before { content: ''; position: absolute; left: 50%; top: 0; transform: translateX(-50%); border: 7px solid transparent; border-bottom: 9px solid #2E9D5B; border-top: 0; }
+.leaflet-marker-icon.pin-rider { transition: none; }
+@media (max-width: 575.98px) {
+  .track-map-wrap .track-map { height: 320px; }
+  .map-chip { right: 10px; top: 10px; padding: 6px 10px 6px 8px; max-width: calc(100% - 70px); }
+  .map-chip > i { width: 28px; height: 28px; font-size: 1rem; }
+}
+
+.soft-tiles .leaflet-tile-pane { filter: saturate(.55) contrast(.95) brightness(1.03); }
+html[data-theme="dark"] .soft-tiles .leaflet-tile-pane { filter: invert(.9) hue-rotate(180deg) saturate(.4) brightness(.9); }

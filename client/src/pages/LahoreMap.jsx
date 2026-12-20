@@ -5,8 +5,8 @@ import { COMSATS_LAHORE, LAHORE_BOUNDS, LAHORE_MAX_BOUNDS, inLahore } from '../l
 import { esc } from '../lib/escape.js';
 import { initials, isLight, ratingText, distanceKm, kmText, plural } from '../lib/format.js';
 import { useCatalog } from '../context/CatalogContext.jsx';
-import { VendorLogo, EmptyState, Loading, imageUrl } from '../components/Common.jsx';
-import { wheelZoomOnFocus, locateMe } from '../components/MapPicker.jsx';
+import { VendorLogo, EmptyState, Loading, vendorLogoUrl } from '../components/Common.jsx';
+import { wheelZoomOnFocus, locateMe, addBaseTiles } from '../components/MapPicker.jsx';
 import useTitle from '../lib/useTitle.js';
 
 // Every store in Lahore on one map, with a list sorted by distance.
@@ -16,7 +16,7 @@ const okColor = (c) => (/^#[0-9a-fA-F]{6}$/.test(c) ? c : '#202124');
 
 function storeIcon(s) {
   const color = okColor(s.color);
-  const logo = typeof s.logo === 'string' && s.logo.startsWith('img:') ? imageUrl(s.logo) : null;
+  const logo = vendorLogoUrl(s);
   const inner = logo
     ? `<img src="${esc(logo)}" alt="">`
     : `<span style="color:${isLight(color) ? '#202124' : '#fff'}">${esc(initials(s.name))}</span>`;
@@ -76,9 +76,7 @@ export default function LahoreMap() {
   // create the map once
   useEffect(() => {
     const m = L.map(el.current, { scrollWheelZoom: false, minZoom: 11, maxBounds: LAHORE_MAX_BOUNDS, maxBoundsViscosity: 1 });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(m);
+    addBaseTiles(m);
     m.fitBounds(LAHORE_BOUNDS);
     L.marker(COMSATS_LAHORE, { icon: L.divIcon({ className: 'lm-landmark', html: '<i class="bi bi-mortarboard-fill"></i>', iconSize: [30, 30], iconAnchor: [15, 15] }), title: 'COMSATS University Lahore', keyboard: false })
       .addTo(m).bindTooltip('COMSATS University Lahore');

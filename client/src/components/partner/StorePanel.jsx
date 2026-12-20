@@ -4,6 +4,7 @@ import { AREA_COORDS, COMSATS_LAHORE } from '../../lib/data.js';
 import { PHONE_RE, normPhone } from '../../lib/format.js';
 import { useUI } from '../../context/UIContext.jsx';
 import ImagePicker from '../ImagePicker.jsx';
+import { vendorLogoUrl } from '../Common.jsx';
 import MapPicker from '../MapPicker.jsx';
 
 // Shown Monday first; the data uses 0 = Sunday.
@@ -80,6 +81,7 @@ function HoursEditor({ f, setF }) {
 
 /** Store & hours tab: photos, details, delivery settings, opening hours and map pin. Saves only changed fields. */
 export default function StorePanel({ store, onStore }) {
+  const defaultLogo = vendorLogoUrl({ id: store.id });
   const { toast } = useUI();
   const [base, setBase] = useState(() => formFrom(store));
   const [f, setF] = useState(base);
@@ -119,9 +121,9 @@ export default function StorePanel({ store, onStore }) {
       <section className="panel">
         <h2 className="panel-title">Photos</h2>
         <div className="row g-4">
-          <div className="col-md-5"><ImagePicker label="Logo" shape="square" value={f.logo} onChange={(logo) => setF((c) => ({ ...c, logo }))} hint="Square logo. Shown next to your name." /></div>
-          <div className="col-md-7"><ImagePicker label="Cover photo" shape="wide" allowRemove={false} value={f.cover} onChange={(cover) => cover && setF((c) => ({ ...c, cover }))} hint="A wide photo of your food or shop." /></div>
-          {!f.logo && (
+          <div className="col-md-5"><ImagePicker label="Logo" shape="square" value={f.logo} fallbackSrc={defaultLogo} onChange={(logo) => setF((c) => ({ ...c, logo }))} hint="Square logo. Shown next to your name." /></div>
+          <div className="col-md-7"><ImagePicker listingId={store.id} label="Cover photo" shape="wide" allowRemove={false} value={f.cover} onChange={(cover) => cover && setF((c) => ({ ...c, cover }))} hint="A wide photo of your food or shop." /></div>
+          {!f.logo && !defaultLogo && (
             <div className="col-12 d-flex align-items-center gap-2">
               <label htmlFor="stColor" className="form-label mb-0">Logo colour (used when there is no logo photo)</label>
               <input id="stColor" type="color" className="form-control form-control-color" value={f.color} onChange={set('color')} />
