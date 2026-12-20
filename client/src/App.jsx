@@ -70,7 +70,7 @@ export default function App() {
         <Route path="reset/:token" element={<ResetPassword />} />
         <Route path="partner" element={page(<Partner />)} />
         <Route path="admin" element={<RequireAuth role="admin" reason="Log in as an admin.">{page(<Admin />)}</RequireAuth>} />
-        <Route path="rider" element={<RequireAuth role="rider" reason="Log in with your rider account.">{page(<RiderHome />)}</RequireAuth>} />
+        <Route path="rider" element={<RequireAuth reason="Log in with your rider account.">{page(<RiderHome />)}</RequireAuth>} />
         <Route path="rider/:token" element={page(<Rider />)} />
         <Route path="*" element={<NotFound />} />
       </Route>

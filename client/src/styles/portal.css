@@ -299,3 +299,17 @@ html[data-theme="dark"] .recent-ic { background: #1F3326; }
   .recent-list li > .text-end { flex-basis: 100%; padding-left: 46px; text-align: left !important; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .recent-list li > .text-end .small { margin-top: 0 !important; }
 }
+
+/* rider portal: page for accounts that are not riders yet */
+.rider-join { position: relative; overflow: hidden; background: linear-gradient(135deg, #2A2B2F, #1C1D20); color: #fff; border-radius: 24px; padding: 24px 22px; padding-right: 130px; }
+.rider-join::before { content: ''; position: absolute; right: -50px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(245,169,0,.55), rgba(245,169,0,0) 70%); }
+.rider-join-art { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); width: 100px; }
+.rider-join-art svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 8px 14px rgba(0,0,0,.35)); }
+.rider-join .rider-kicker, .rider-join .rider-hello, .rider-join-lead { position: relative; }
+.rider-join-lead { margin: 10px 0 0; color: rgba(255,255,255,.8); overflow-wrap: anywhere; }
+.rider-join-lead strong { color: #fff; }
+.rider-join-steps { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
+.rider-join-steps li { display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.rider-join-steps li > span { flex: 0 0 32px; height: 32px; border-radius: 50%; background: var(--mango); color: var(--charcoal); font-weight: 800; display: grid; place-items: center; }
+.rider-join-steps p { margin: 2px 0 0; color: var(--text-2); font-size: .92rem; }
+@media (max-width: 575.98px) { .rider-join { padding: 20px 16px; padding-right: 100px; } .rider-join-art { width: 78px; right: 12px; } }

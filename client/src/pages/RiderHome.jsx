@@ -147,7 +147,7 @@ function JobCard({ order: o, onStep }) {
 /** Home page for logged-in riders: online switch, money summary, jobs, GPS sharing. */
 export default function RiderHome() {
   useTitle('Rider — Mangao');
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { toast, toastError, confirm } = useUI();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -206,7 +206,26 @@ export default function RiderHome() {
     );
   }
   if (!isRider) {
-    return <section className="container-xl page-pad narrow"><EmptyState title="This page is for Mangao riders" text="Your account is not a rider account. If a store sent you a rider link, open that link instead." /></section>;
+    return (
+      <section className="container-xl page-pad narrow" aria-labelledby="becomeRider">
+        <div className="rider-join">
+          <div className="rider-join-art" aria-hidden="true"><Mangi mood="ride" /></div>
+          <p className="rider-kicker">Mangao rider portal</p>
+          <h1 id="becomeRider" className="rider-hello">Deliver with Mangao</h1>
+          <p className="rider-join-lead">You're logged in as <strong>{user.email}</strong>, which is a {user.role === 'partner' ? 'store owner' : user.role === 'admin' ? 'admin' : 'customer'} account, not a rider account.</p>
+        </div>
+        <ol className="rider-join-steps">
+          <li><span>1</span><div><strong>Use your own account</strong><p>Sign up on Mangao with the email you want to ride with (or use this one).</p></div></li>
+          <li><span>2</span><div><strong>Ask Mangao to add you</strong><p>Send that email to the Mangao team. An admin adds you under Admin → Riders.</p></div></li>
+          <li><span>3</span><div><strong>Come back here</strong><p>Log in, open the rider portal and go online to start getting delivery jobs.</p></div></li>
+        </ol>
+        <div className="d-flex gap-2 flex-wrap mt-3">
+          <Link className="btn btn-mango btn-lg" to="/help">Contact Mangao</Link>
+          <button type="button" className="btn btn-outline-dark btn-lg" onClick={async () => { await logout(); }}>Log in as a rider</button>
+        </div>
+        <p className="small text-body-secondary mt-3 mb-0">Got a delivery link from a store? Open that link instead: it works without an account.</p>
+      </section>
+    );
   }
   if (!data) {
     return error
