@@ -58,7 +58,7 @@ function ensureCtx() {
     const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 3800;
     bus.connect(delay); delay.connect(tone); tone.connect(feedback); feedback.connect(delay); tone.connect(wet); wet.connect(master);
   }
-  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  if (ctx.state !== 'running') ctx.resume().catch(() => {}); // 'suspended', or 'interrupted' on iOS
   return ctx;
 }
 
@@ -151,8 +151,30 @@ export function playSound(kind = 'status', { force = false } = {}) {
   if (!c) return false;
   const play = PLAYERS[kind] || PLAYERS.status;
   const go = () => { try { play(c.currentTime + 0.03); } catch { /* ignore */ } };
-  if (c.state === 'running') go(); else c.resume().then(go).catch(() => {});
-  return true;
+  if (c.state === 'running') { go(); return true; }
+  // The browser put audio to sleep (tab in background, screen locked, no tap since the page loaded).
+  // Try to wake it; if that is not allowed, keep the sound and play it on the next tap or when the page is shown again.
+  pending = { kind, at: Date.now() };
+  c.resume().then(() => {
+    if (c.state === 'running' && pending && pending.kind === kind) { pending = null; go(); }
+  }).catch(() => {});
+  return false;
+}
+
+let pending = null; // last stage sound that could not play yet
+const PENDING_TTL = 2 * 60 * 1000;
+function flushPending() {
+  if (!pending) return;
+  if (Date.now() - pending.at > PENDING_TTL || !sound.on) { pending = null; return; }
+  const c = ensureCtx();
+  if (!c) return;
+  const run = () => {
+    if (c.state !== 'running' || !pending) return;
+    const play = PLAYERS[pending.kind] || PLAYERS.status;
+    pending = null;
+    try { play(c.currentTime + 0.05); } catch { /* ignore */ }
+  };
+  if (c.state === 'running') run(); else c.resume().then(run).catch(() => {});
 }
 
 /** Creates/resumes the audio engine. Browsers only allow this after a tap or key press. */
@@ -167,13 +189,11 @@ export function primeAudio() {
 }
 
 if (hasWindow) {
-  const once = () => {
-    primeAudio();
-    window.removeEventListener('pointerdown', once, true);
-    window.removeEventListener('keydown', once, true);
-  };
-  window.addEventListener('pointerdown', once, true);
-  window.addEventListener('keydown', once, true);
+  // Every tap keeps audio awake (browsers suspend it in the background) and plays any sound we missed.
+  const wake = () => { primeAudio(); flushPending(); };
+  ['pointerdown', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, wake, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) flushPending(); });
+  window.addEventListener('focus', flushPending);
 }
 
 /* ---------------- browser notifications ---------------- */
@@ -247,7 +267,7 @@ const MAX_KEEP = 6;
  * @returns {number} id of the popup
  */
 export function notify({ kind = 'status', title, body = '', icon, href, actions = [], silent = false, sound: soundKind, stage } = {}) {
-  if (!silent) playSound(soundKind || kind);
+  const played = silent ? true : playSound(soundKind || kind);
   const id = ++nextId;
   const item = { id, kind, title: String(title || 'Mangao'), body: String(body || ''), icon: icon || DEFAULT_ICON[kind] || 'bi-bell-fill', href, actions, stage, at: Date.now(), sticky: kind === 'order' };
   items = [...items, item].slice(-MAX_KEEP);
@@ -256,14 +276,16 @@ export function notify({ kind = 'status', title, body = '', icon, href, actions 
   if (!hasWindow) return id;
   const away = document.hidden || !document.hasFocus();
   if (away) startFlash(item.title);
-  if ((kind === 'order' || kind === 'assign') && navigator.vibrate) {
-    try { navigator.vibrate(kind === 'order' ? [220, 120, 220, 120, 420] : [300, 100, 300]); } catch { /* ignore */ }
+  if (!silent && navigator.vibrate) {
+    const pattern = kind === 'order' ? [220, 120, 220, 120, 420] : kind === 'assign' ? [300, 100, 300] : kind === 'status' ? [120, 80, 120] : null;
+    if (pattern) { try { navigator.vibrate(pattern); } catch { /* ignore */ } }
   }
   if (away && browserPermission() === 'granted') {
     try {
       const n = new Notification(item.title, {
         body: item.body, icon: '/mangi.svg', badge: '/mangi.svg', tag: `mangao-${kind}-${id}`,
-        requireInteraction: kind === 'order', silent: true, // we already played our own chime
+        requireInteraction: kind === 'order',
+        silent: played, // if our chime could not play (audio asleep), let the phone make its own sound
       });
       n.onclick = () => { window.focus(); openHref(href); dismissNotification(id); n.close(); };
     } catch { /* some mobile browsers only allow notifications from a service worker */ }
