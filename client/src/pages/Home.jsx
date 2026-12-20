@@ -61,9 +61,10 @@ export default function Home() {
               <div className="category-tiles">
                 {CATEGORIES.map((c) => (
                   <Link key={c.value} className="cat-tile" data-cat={c.value} to={`/browse?cat=${c.value}`}>
-                    <span className="cat-emoji" aria-hidden="true">{c.emoji}</span>
+                    <img className="cat-art" src={`/categories/${c.value}.svg`} width="240" height="180" alt="" />
                     <h3>{c.value === 'essentials' ? 'Essentials' : c.label}</h3>
                     <span className="cat-count">{products.filter((p) => p.category === c.value).length} items</span>
+                    <i className="bi bi-arrow-right cat-arrow" aria-hidden="true" />
                   </Link>
                 ))}
               </div>

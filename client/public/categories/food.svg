@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+  <defs>
+    <linearGradient id="bun" x2="0" y2="1">
+      <stop stop-color="#ffcd65"/><stop offset="1" stop-color="#ef7c22"/>
+    </linearGradient>
+    <linearGradient id="box" x2="1" y2=".5">
+      <stop stop-color="#ff6343"/><stop offset="1" stop-color="#ce2427"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="124" cy="154" rx="95" ry="10" fill="#873a1c" opacity=".17"/>
+  <g transform="rotate(9 172 95)">
+    <path d="M180 49V20L207 8" fill="none" stroke="#bc3526" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M147 47H211L202 141H156Z" fill="#fffaf1"/>
+    <path d="M149 62H210L204 121H154Z" fill="#087b75"/>
+    <path d="M151 98L208 76L207 87L152 109Z" fill="#3fafa1"/>
+    <rect x="145" y="38" width="68" height="12" rx="5" fill="#fff"/>
+    <rect x="141" y="44" width="76" height="9" rx="4" fill="#fbe5c7"/>
+  </g>
+  <g transform="rotate(-13 66 91)">
+    <g stroke="#e8960c" stroke-width="14">
+      <path d="M42 87L35 40M54 87L53 25M68 87L70 39M83 88L92 27M98 87L108 44"/>
+    </g>
+    <path d="M39 85L32 38M51 85L50 24M65 86L67 37M80 87L89 25M95 86L105 42" stroke="#ffdc52" stroke-width="10"/>
+    <path d="M22 68Q67 100 111 68L99 142H35Z" fill="url(#box)"/>
+    <path d="M33 85L41 89L48 133H42Z" fill="#ff9874"/>
+  </g>
+  <rect x="64" y="127" width="129" height="28" rx="14" fill="url(#bun)"/>
+  <path d="M64 127Q52 116 69 112H190Q206 117 192 128L174 136L149 129L134 138L112 129L91 135Z" fill="#5a251d"/>
+  <path d="M61 111H197L174 128L147 116H120L98 132Z" fill="#ffca21"/>
+  <rect x="62" y="100" width="132" height="14" rx="7" fill="#e83822"/>
+  <path d="M61 89H196Q208 107 188 106Q175 95 162 106T135 106T107 106T78 106Q50 112 61 89" fill="#43933b"/>
+  <path d="M63 91C63 32 192 32 194 91Q194 97 184 97H72Q63 97 63 91" fill="url(#bun)"/>
+  <path d="M82 73Q94 60 114 59" fill="none" stroke="#ffe49f" stroke-width="6" stroke-linecap="round"/>
+  <path d="M112 75l6 3M133 60l-5 3M150 72l6-3M168 80l-4-3M91 84l6-2M133 83l5-2" stroke="#fff5c5" stroke-linecap="round" stroke-width="4"/>
+</svg>
