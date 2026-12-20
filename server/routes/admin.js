@@ -13,6 +13,8 @@ import Promo from '../models/Promo.js';
 import AuditLog, { audit } from '../models/AuditLog.js';
 import { ResetToken, ResetRequest } from '../models/PasswordReset.js';
 import { requireAuth } from '../middleware/auth.js';
+import Setting from '../models/Setting.js';
+import { aiConfig, clearSettingsCache, encryptKey, KEY_RE, MODEL, testKey, usedToday } from '../assistant.js';
 import { invalidate } from '../utils/cache.js';
 import { publicUrl } from '../config.js';
 import { asyncHandler, bad, HttpError, str, FINAL } from '../utils/helpers.js';
@@ -373,6 +375,60 @@ router.post('/messages/:userId', asyncHandler(async (req, res) => {
   await Message.create({ user: userId, from: 'support', body });
   const messages = await Message.find({ user: userId }).sort({ createdAt: 1 });
   res.json({ messages: messages.map(messageView) });
+}));
+
+
+/* ---------- AI assistant: API key, on/off, daily cap ---------- */
+async function assistantView() {
+  const cfg = await aiConfig();
+  return {
+    source: cfg.source, // 'env' (server setting), 'admin' (saved here) or 'none'
+    enabled: cfg.enabled, keyHint: cfg.keyHint || '', broken: Boolean(cfg.broken),
+    dailyLimit: cfg.dailyLimit, usedToday: await usedToday(), model: MODEL,
+  };
+}
+
+// GET /api/admin/assistant
+router.get('/assistant', asyncHandler(async (_req, res) => { res.json(await assistantView()); }));
+
+// PUT /api/admin/assistant { enabled?, dailyLimit?, apiKey?, removeKey? }
+router.put('/assistant', asyncHandler(async (req, res) => {
+  const doc = (await Setting.findById('assistant')) || new Setting({ _id: 'assistant' });
+  const changes = [];
+  if (req.body.removeKey === true) {
+    doc.keyEnc = ''; doc.keyHint = ''; changes.push('key removed');
+  }
+  if (req.body.apiKey !== undefined && req.body.apiKey !== '') {
+    const key = String(req.body.apiKey).trim();
+    if (!KEY_RE.test(key)) bad('That does not look like an Anthropic API key. It starts with "sk-ant-".');
+    const problem = await testKey(key);
+    if (problem) bad(problem);
+    doc.keyEnc = encryptKey(key); doc.keyHint = key.slice(-4); doc.aiEnabled = true;
+    changes.push(`new key …${doc.keyHint}`);
+  }
+  if (typeof req.body.enabled === 'boolean') {
+    if (req.body.enabled && !doc.keyEnc && !process.env.ANTHROPIC_API_KEY) bad('Add an API key first.');
+    doc.aiEnabled = req.body.enabled; changes.push(req.body.enabled ? 'turned on' : 'turned off');
+  }
+  if (req.body.dailyLimit !== undefined) {
+    const n = Number(req.body.dailyLimit);
+    if (!Number.isInteger(n) || n < 0 || n > 100000) bad('Daily limit must be a whole number from 0 to 100000.');
+    doc.dailyLimit = n; changes.push(`daily limit ${n}`);
+  }
+  doc.updatedBy = req.user.email;
+  await doc.save();
+  clearSettingsCache();
+  await audit(req, 'assistant.update', 'assistant', changes.join(', ') || 'saved');
+  res.json(await assistantView());
+}));
+
+// POST /api/admin/assistant/test  — checks the key in use right now
+router.post('/assistant/test', asyncHandler(async (_req, res) => {
+  const cfg = await aiConfig();
+  if (!cfg.key) bad(cfg.broken ? 'The saved key can no longer be read (the server secret changed). Paste the key again.' : 'No API key is set.');
+  const problem = await testKey(cfg.key);
+  if (problem) bad(problem);
+  res.json({ ok: true });
 }));
 
 export default router;

@@ -4,7 +4,7 @@ import { api } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import Mangi from './Mangi.jsx';
 
-// "Mangao Assistant": answers questions about orders and deliveries (POST /api/support/assistant).
+// "Mangao Assistant": answers questions about orders and deliveries (POST /api/support/assistant/stream, live).
 const STORE_KEY = 'mangao.assistant';
 const MAX_LEN = 500;
 const HANDOFF = 'Talk to a person';
@@ -55,6 +55,55 @@ function SafeLink({ link, onNavigate }) {
 }
 
 /**
+ * Asks the assistant and streams the reply as it is written (Server-Sent Events over fetch).
+ * onText gets live text; resolves with the final checked reply, which replaces the live text.
+ * Falls back to the plain JSON endpoint if streaming isn't available.
+ */
+async function askStreaming(body, onText) {
+  let res;
+  try {
+    res = await fetch('/api/support/assistant/stream', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      body: JSON.stringify(body), credentials: 'same-origin',
+    });
+  } catch {
+    return api('/support/assistant', { method: 'POST', body });
+  }
+  const type = res.headers.get('content-type') || '';
+  if (!res.ok || !type.includes('text/event-stream') || !res.body) {
+    if (res.status === 404 || (res.ok && !type.includes('text/event-stream'))) return api('/support/assistant', { method: 'POST', body });
+    let data = {};
+    try { data = await res.json(); } catch { /* not JSON */ }
+    const err = new Error(data.error || 'Something went wrong. Please try again.');
+    err.status = res.status;
+    throw err;
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    let cut;
+    while ((cut = buf.indexOf('\n\n')) !== -1) {
+      const block = buf.slice(0, cut);
+      buf = buf.slice(cut + 2);
+      const event = (block.match(/^event: (.+)$/m) || [])[1];
+      const raw = (block.match(/^data: (.*)$/m) || [])[1];
+      let data;
+      try { data = JSON.parse(raw); } catch { continue; }
+      if (event === 'delta' && typeof data.t === 'string') onText(data.t);
+      else if (event === 'done') { reader.cancel().catch(() => {}); return data; }
+      else if (event === 'error') { const err = new Error(data.error || 'Something went wrong. Please try again.'); err.status = 500; throw err; }
+    }
+  }
+  const err = new Error('The answer was cut off. Please try again.');
+  err.status = 503;
+  throw err;
+}
+
+/**
  * The assistant conversation. Used in the floating widget and inline on the Help page.
  * Props: `onClose` (shows a close button), `titleId` (id for the heading), `inputRef`, `compact`.
  */
@@ -67,6 +116,7 @@ export function ChatPanel({ onClose, titleId, inputRef: outerInputRef, className
   const [messages, setMessages] = useAssistantChat();
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [live, setLive] = useState(''); // the reply as it is being written (not saved)
   const logRef = useRef(null);
   const localInput = useRef(null);
   const inputRef = outerInputRef || localInput;
@@ -95,8 +145,9 @@ export function ChatPanel({ onClose, titleId, inputRef: outerInputRef, className
     const history = before.filter((m) => !m.error).slice(-8).map((m) => ({ role: m.role, text: String(m.text).slice(0, MAX_LEN) }));
     setMessages([...before, userMsg]);
     setBusy(true);
+    setLive('');
     try {
-      const res = await api('/support/assistant', { method: 'POST', body: { message: clean, history } });
+      const res = await askStreaming({ message: clean, history }, (t) => setLive((v) => v + t));
       setMessages((m) => [...m, {
         role: 'assistant', at: Date.now(),
         text: String(res.reply || 'Sorry, I don’t have an answer for that.'),
@@ -107,6 +158,7 @@ export function ChatPanel({ onClose, titleId, inputRef: outerInputRef, className
     } catch (err) {
       setMessages((m) => [...m, { role: 'assistant', error: true, at: Date.now(), text: err.message, handoff: err.status >= 500 }]);
     } finally {
+      setLive('');
       setBusy(false);
       inputRef.current?.focus();
     }
@@ -142,8 +194,9 @@ export function ChatPanel({ onClose, titleId, inputRef: outerInputRef, className
             )}
           </div>
         ))}
+        {busy && live && <div className="msg bot chat-live" aria-hidden="true">{live}<span className="chat-caret" /></div>}
         {busy && (
-          <div className="msg bot chat-typing" role="status">
+          <div className={`msg bot chat-typing ${live ? 'visually-hidden' : ''}`} role="status">
             <span className="visually-hidden">The assistant is typing…</span>
             <span className="dots" aria-hidden="true"><span /><span /><span /></span>
           </div>

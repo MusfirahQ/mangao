@@ -18,6 +18,7 @@ import UsersTab from '../components/admin/UsersTab.jsx';
 import PasswordHelpTab from '../components/admin/PasswordHelpTab.jsx';
 import SupportTab from '../components/admin/SupportTab.jsx';
 import ActivityTab from '../components/admin/ActivityTab.jsx';
+import AssistantTab from '../components/admin/AssistantTab.jsx';
 
 const TABS = [
   ['overview', 'Overview', 'bi-speedometer2'],
@@ -29,6 +30,7 @@ const TABS = [
   ['users', 'Users', 'bi-people'],
   ['password', 'Password help', 'bi-key'],
   ['support', 'Support', 'bi-chat-dots'],
+  ['assistant', 'AI assistant', 'bi-stars'],
   ['activity', 'Activity log', 'bi-clock-history'],
 ];
 
@@ -101,6 +103,7 @@ export default function Admin() {
           {tab === 'password' && <PasswordHelpTab requests={d.resetRequests || []} refresh={refresh} />}
           {tab === 'support' && <SupportTab tickets={d.tickets || []} conversations={d.conversations || []} refresh={refresh} />}
           {tab === 'activity' && <ActivityTab />}
+          {tab === 'assistant' && <AssistantTab />}
         </div>
       </div>
     </section>

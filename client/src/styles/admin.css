@@ -133,3 +133,7 @@ html[data-theme="dark"] .msg.msg-error { background: #3A1F1B; color: #F4C3BB; bo
   }
 }
 @media print { .chat-widget { display: none; } }
+.chat-live { white-space: pre-wrap; }
+.chat-caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: currentColor; animation: chatCaret 1s steps(2, start) infinite; }
+@keyframes chatCaret { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .chat-caret { animation: none; } }
